@@ -1,0 +1,22 @@
+﻿@using WebsiteTCMR.Shared.Constants
+@{
+    ViewData["Title"] = "Trang chủ nội bộ";
+}
+
+<div class="py-4 text-center">
+    <h2 class="fw-bold text-primary mb-2">Hệ thống Quản lý Tiêm chủng Mở rộng &amp; Dịch vụ cho Trẻ em</h2>
+    <p class="text-muted mb-4">Cổng Nghiệp vụ Nội bộ Y tế &amp; Quản trị Hệ thống (TP. Đà Nẵng)</p>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        var hoTen = User.FindFirst(CurrentUserClaims.HoTen)?.Value ?? User.Identity.Name;
+        var tenVaiTro = User.FindFirst(CurrentUserClaims.TenVaiTro)?.Value;
+        <div class="alert alert-success d-inline-block px-4">
+            Đang đăng nhập với tài khoản: <strong>@hoTen</strong> — Vai trò: <strong>@tenVaiTro</strong>
+        </div>
+    }
+    else
+    {
+        <a asp-controller="Auth" asp-action="Login" class="btn btn-primary px-4">Đăng nhập để bắt đầu làm việc</a>
+    }
+</div>

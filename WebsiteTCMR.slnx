@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/01-Core/">
+    <Project Path="WebsiteTCMR.Data/WebsiteTCMR.Data.csproj" />
+    <Project Path="WebsiteTCMR.ML/WebsiteTCMR.ML.csproj" />
+    <Project Path="WebsiteTCMR.Shared/WebsiteTCMR.Shared.csproj" />
+  </Folder>
+  <Folder Name="/02-Backend/">
+    <Project Path="WebsiteTCMR.Api/WebsiteTCMR.Api.csproj" />
+  </Folder>
+  <Folder Name="/03-WebApps/">
+    <Project Path="WebsiteTCMR.Web/WebsiteTCMR.Web.csproj" />
+  </Folder>
+</Solution>

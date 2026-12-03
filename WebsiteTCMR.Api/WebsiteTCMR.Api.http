@@ -1,0 +1,6 @@
+@WebsiteTCMR.Api_HostAddress = http://localhost:5095
+
+GET {{WebsiteTCMR.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
