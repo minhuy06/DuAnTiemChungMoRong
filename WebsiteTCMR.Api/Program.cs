@@ -1,10 +1,11 @@
-using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Text;
 using WebsiteTCMR.Api.Services;
 using WebsiteTCMR.Data.Context;
 using WebsiteTCMR.Data.Services.Auth;
+using WebsiteTCMR.Data.Services.Profile;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // --- [1] Võ Minh Huy (Auth, Users, Admin Config, ML) ---
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+builder.Services.AddScoped<IParentProfileService, ParentProfileService>();
 
 // --- [2] Trương Văn Chiến (Catalog, Vaccine, Batch Inventory) ---
 
