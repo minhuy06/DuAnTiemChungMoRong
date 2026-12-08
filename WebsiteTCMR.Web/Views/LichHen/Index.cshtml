@@ -109,6 +109,10 @@
                         <td><span class="small">@item.KenhDat</span></td>
                         <td><partial name="_StatusBadge" model="item.TrangThai" /></td>
                         <td class="text-end text-nowrap">
+                            @if (item.CoTheSua)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.MaLichHen" class="btn btn-outline-primary btn-sm">Sửa</a>
+                            }
                             @if (item.CoTheXacNhan)
                             {
                                 <form asp-action="Confirm" method="post" class="d-inline">
@@ -124,7 +128,7 @@
                                         data-bs-toggle="modal" data-bs-target="#cancelModal"
                                         data-id="@item.MaLichHen" data-name="@item.TenTre">Hủy</button>
                             }
-                            @if (!item.CoTheXacNhan && !item.CoTheHuy)
+                            @if (!item.CoTheSua && !item.CoTheXacNhan && !item.CoTheHuy)
                             {
                                 <span class="text-muted small">—</span>
                             }

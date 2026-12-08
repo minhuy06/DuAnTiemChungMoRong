@@ -67,6 +67,65 @@ public class LichHenController : Controller
         return RedirectToAction(nameof(Index), new { ngayHen = dto.NgayHen.ToString("yyyy-MM-dd") });
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Edit(string id)
+    {
+        var result = await _service.GetByIdAsync(id);
+        if (!result.IsSuccess || result.Response.Data == null)
+        {
+            TempData["ErrorMessage"] = result.Response.Message;
+            return RedirectToAction(nameof(Index));
+        }
+
+        var item = result.Response.Data;
+        if (!item.CoTheSua)
+        {
+            TempData["ErrorMessage"] = "Lịch này không thể sửa.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        ViewData["Title"] = "Sửa lịch hẹn";
+        ViewBag.NgayHen = item.NgayHen.ToString("yyyy-MM-dd");
+        ViewBag.SelectedChild = item.MaHoSoTre;
+        ViewBag.SelectedChildLabel = $"{item.TenTre} — PH: {item.TenPhuHuynh}";
+        ViewBag.SelectedVaccine = item.MaVacXin;
+        ViewBag.SelectedSlot = item.MaKhungGio;
+        ViewBag.SelectedFacility = item.MaCoSo;
+        ViewBag.SelectedFacilityLabel = item.TenCoSo;
+
+        return View(new UpdateCounterAppointmentDto
+        {
+            MaLichHen = item.MaLichHen,
+            MaHoSoTre = item.MaHoSoTre,
+            MaVacXin = item.MaVacXin,
+            NgayHen = item.NgayHen.ToDateTime(TimeOnly.MinValue),
+            MaKhungGio = item.MaKhungGio,
+            MaCoSo = item.MaCoSo,
+            NoiDungKhaiBaoSucKhoe = item.NoiDungKhaiBaoSucKhoe
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(UpdateCounterAppointmentDto dto)
+    {
+        var result = await _service.UpdateAtCounterAsync(dto);
+        if (!result.IsSuccess)
+        {
+            TempData["ErrorMessage"] = result.Response.Message;
+            ViewData["Title"] = "Sửa lịch hẹn";
+            ViewBag.NgayHen = DateOnly.FromDateTime(dto.NgayHen).ToString("yyyy-MM-dd");
+            ViewBag.SelectedChild = dto.MaHoSoTre;
+            ViewBag.SelectedVaccine = dto.MaVacXin;
+            ViewBag.SelectedSlot = dto.MaKhungGio;
+            ViewBag.SelectedFacility = dto.MaCoSo;
+            return View(dto);
+        }
+
+        TempData["SuccessMessage"] = result.Response.Message;
+        return RedirectToAction(nameof(Index), new { ngayHen = dto.NgayHen.ToString("yyyy-MM-dd") });
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Confirm(string id, string? ngayHen)

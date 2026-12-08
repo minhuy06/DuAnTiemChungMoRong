@@ -170,7 +170,7 @@ public class ReceptionAppointmentService : IReceptionAppointmentService
                 .Select(p => new { f.MaCoSo, Room = p }))
             .ToList();
 
-        var counts = await GetRoomBookingCountsAsync(date, maKhungGio, rooms.Select(r => r.Room.MaPhong).ToList());
+        var counts = await GetRoomBookingCountsAsync(date, maKhungGio, rooms.Select(r => r.Room.MaPhong).ToList(), null);
 
         var result = facilities
             .Where(f => rooms.Any(r => r.MaCoSo == f.MaCoSo))
@@ -189,6 +189,15 @@ public class ReceptionAppointmentService : IReceptionAppointmentService
             .ToList();
 
         return ServiceResult<List<FacilityOptionDto>>.Ok(result);
+    }
+
+    public async Task<ServiceResult<ReceptionAppointmentListItemDto>> GetByIdAsync(string maLichHen)
+    {
+        var entity = await LoadAppointmentAsync(maLichHen);
+        if (entity == null)
+            return ServiceResult<ReceptionAppointmentListItemDto>.NotFound("Không tìm thấy lịch hẹn.");
+
+        return ServiceResult<ReceptionAppointmentListItemDto>.Ok(MapToListItem(entity));
     }
 
     public async Task<ServiceResult<ReceptionAppointmentListItemDto>> CreateAtCounterAsync(CreateCounterAppointmentDto dto)
@@ -233,7 +242,7 @@ public class ReceptionAppointmentService : IReceptionAppointmentService
         if (hasActiveSameDay)
             return ServiceResult<ReceptionAppointmentListItemDto>.Conflict("Trẻ đã có lịch hẹn khác trong ngày này.");
 
-        var assignedRoom = await TryAssignRoomAsync(dto.MaCoSo, date, dto.MaKhungGio);
+        var assignedRoom = await TryAssignRoomAsync(dto.MaCoSo, date, dto.MaKhungGio, null);
         if (assignedRoom == null)
         {
             return ServiceResult<ReceptionAppointmentListItemDto>.Conflict(
@@ -278,6 +287,117 @@ public class ReceptionAppointmentService : IReceptionAppointmentService
 
         var created = await LoadAppointmentAsync(entity.MaLichHen);
         return ServiceResult<ReceptionAppointmentListItemDto>.Ok(MapToListItem(created!), "Tạo lịch hẹn tại quầy thành công.");
+    }
+
+    public async Task<ServiceResult<ReceptionAppointmentListItemDto>> UpdateAtCounterAsync(UpdateCounterAppointmentDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.MaLichHen) ||
+            string.IsNullOrWhiteSpace(dto.MaHoSoTre) ||
+            string.IsNullOrWhiteSpace(dto.MaVacXin) ||
+            string.IsNullOrWhiteSpace(dto.MaKhungGio) ||
+            string.IsNullOrWhiteSpace(dto.MaCoSo))
+        {
+            return ServiceResult<ReceptionAppointmentListItemDto>.BadRequest("Vui lòng chọn đủ trẻ, vắc-xin, khung giờ và cơ sở.");
+        }
+
+        var entity = await _db.TbLichHen
+            .Include(x => x.MaHoSoTreNavigation).ThenInclude(t => t.MaKhachHangNavigation)
+            .Include(x => x.MaVacXinNavigation)
+            .Include(x => x.MaKhungGioNavigation)
+            .Include(x => x.MaPhongNavigation).ThenInclude(p => p.MaCoSoNavigation)
+            .Include(x => x.TbHoSoTiemChung)
+            .FirstOrDefaultAsync(x => x.MaLichHen == dto.MaLichHen);
+
+        if (entity == null)
+            return ServiceResult<ReceptionAppointmentListItemDto>.NotFound("Không tìm thấy lịch hẹn.");
+
+        if (entity.TrangThai is not (StatusBooked or StatusConfirmed) || entity.TbHoSoTiemChung != null)
+            return ServiceResult<ReceptionAppointmentListItemDto>.BadRequest($"Không thể sửa lịch ở trạng thái \"{entity.TrangThai}\".");
+
+        var child = await _db.TbHoSoTre
+            .Include(x => x.MaKhachHangNavigation)
+            .FirstOrDefaultAsync(x => x.MaHoSoTre == dto.MaHoSoTre);
+        if (child == null)
+            return ServiceResult<ReceptionAppointmentListItemDto>.BadRequest("Hồ sơ trẻ không hợp lệ.");
+
+        var vaccine = await _db.TbDanhMucVacXin.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.MaVacXin == dto.MaVacXin && x.TrangThai == ActiveStatus);
+        if (vaccine == null)
+            return ServiceResult<ReceptionAppointmentListItemDto>.BadRequest("Vắc-xin không hợp lệ hoặc đã tạm ngưng.");
+
+        var date = DateOnly.FromDateTime(dto.NgayHen);
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        if (date < today)
+            return ServiceResult<ReceptionAppointmentListItemDto>.BadRequest("Ngày hẹn không được nhỏ hơn ngày hiện tại.");
+
+        var slot = await _db.TbDanhMucKhungGio.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.MaKhungGio == dto.MaKhungGio && x.TrangThai == ActiveStatus);
+        if (slot == null)
+            return ServiceResult<ReceptionAppointmentListItemDto>.BadRequest("Khung giờ không hợp lệ.");
+
+        var dayLabel = GetVietnameseDayLabel(date);
+        if (!IsDayAllowed(slot.NgayApDung, dayLabel))
+            return ServiceResult<ReceptionAppointmentListItemDto>.BadRequest($"Khung giờ này không áp dụng vào {dayLabel}.");
+
+        var hasActiveSameDay = await _db.TbLichHen.AnyAsync(x =>
+            x.MaLichHen != dto.MaLichHen &&
+            x.MaHoSoTre == dto.MaHoSoTre &&
+            x.NgayHen == date &&
+            x.TrangThai != StatusCancelled);
+        if (hasActiveSameDay)
+            return ServiceResult<ReceptionAppointmentListItemDto>.Conflict("Trẻ đã có lịch hẹn khác trong ngày này.");
+
+        var scheduleChanged =
+            entity.NgayHen != date ||
+            entity.MaKhungGio != dto.MaKhungGio.Trim() ||
+            (entity.MaPhongNavigation?.MaCoSo ?? string.Empty) != dto.MaCoSo.Trim();
+
+        var maPhong = entity.MaPhong;
+        if (scheduleChanged)
+        {
+            var assignedRoom = await TryAssignRoomAsync(dto.MaCoSo, date, dto.MaKhungGio, dto.MaLichHen);
+            if (assignedRoom == null)
+            {
+                return ServiceResult<ReceptionAppointmentListItemDto>.Conflict(
+                    "Không còn phòng trống tại cơ sở này cho khung giờ đã chọn.");
+            }
+
+            var facilityRoomIds = await _db.TbDanhMucPhongKham
+                .AsNoTracking()
+                .Where(p => p.MaCoSo == dto.MaCoSo && p.PhanLoaiPhong == RoomTypeScreening)
+                .Select(p => p.MaPhong)
+                .ToListAsync();
+
+            var facilityBooked = await _db.TbLichHen.CountAsync(x =>
+                x.MaLichHen != dto.MaLichHen &&
+                x.NgayHen == date &&
+                x.MaKhungGio == dto.MaKhungGio &&
+                facilityRoomIds.Contains(x.MaPhong) &&
+                x.TrangThai != StatusCancelled);
+
+            if (facilityBooked >= slot.SoCaToiDa)
+                return ServiceResult<ReceptionAppointmentListItemDto>.Conflict("Khung giờ tại cơ sở này đã đủ số ca.");
+
+            maPhong = assignedRoom.MaPhong;
+        }
+
+        var health = string.IsNullOrWhiteSpace(dto.NoiDungKhaiBaoSucKhoe) ? null : dto.NoiDungKhaiBaoSucKhoe.Trim();
+        if (health != null && health.Length > 500)
+            return ServiceResult<ReceptionAppointmentListItemDto>.BadRequest("Khai báo sức khỏe tối đa 500 ký tự.");
+
+        entity.MaHoSoTre = dto.MaHoSoTre.Trim();
+        entity.MaVacXin = dto.MaVacXin.Trim();
+        entity.NgayHen = date;
+        entity.MaKhungGio = dto.MaKhungGio.Trim();
+        entity.MaPhong = maPhong;
+        entity.NoiDungKhaiBaoSucKhoe = health;
+        entity.LyDoHuy = null;
+        // Lễ tân sửa: giữ trạng thái hiện tại (Đã đặt / Đã xác nhận)
+
+        await _db.SaveChangesAsync();
+
+        var updated = await LoadAppointmentAsync(entity.MaLichHen);
+        return ServiceResult<ReceptionAppointmentListItemDto>.Ok(MapToListItem(updated!), "Cập nhật lịch hẹn thành công.");
     }
 
     public async Task<ServiceResult<ReceptionAppointmentListItemDto>> ConfirmAsync(string maLichHen)
@@ -345,7 +465,8 @@ public class ReceptionAppointmentService : IReceptionAppointmentService
             .Include(x => x.TbHoSoTiemChung)
             .FirstOrDefaultAsync(x => x.MaLichHen == maLichHen);
 
-    private async Task<TbDanhMucPhongKham?> TryAssignRoomAsync(string maCoSo, DateOnly ngayHen, string maKhungGio)
+    private async Task<TbDanhMucPhongKham?> TryAssignRoomAsync(
+        string maCoSo, DateOnly ngayHen, string maKhungGio, string? excludeMaLichHen)
     {
         var rooms = await _db.TbDanhMucPhongKham
             .AsNoTracking()
@@ -358,7 +479,8 @@ public class ReceptionAppointmentService : IReceptionAppointmentService
         if (rooms.Count == 0)
             return null;
 
-        var counts = await GetRoomBookingCountsAsync(ngayHen, maKhungGio, rooms.Select(r => r.MaPhong).ToList());
+        var counts = await GetRoomBookingCountsAsync(
+            ngayHen, maKhungGio, rooms.Select(r => r.MaPhong).ToList(), excludeMaLichHen);
         return rooms
             .Select(r => new { Room = r, Count = counts.GetValueOrDefault(r.MaPhong) })
             .Where(x => x.Count < x.Room.SucChuaMoiCa)
@@ -369,18 +491,23 @@ public class ReceptionAppointmentService : IReceptionAppointmentService
     }
 
     private async Task<Dictionary<string, int>> GetRoomBookingCountsAsync(
-        DateOnly ngayHen, string maKhungGio, List<string> roomIds)
+        DateOnly ngayHen, string maKhungGio, List<string> roomIds, string? excludeMaLichHen)
     {
         if (roomIds.Count == 0)
             return new Dictionary<string, int>();
 
-        return await _db.TbLichHen
+        var query = _db.TbLichHen
             .AsNoTracking()
             .Where(x =>
                 x.NgayHen == ngayHen &&
                 x.MaKhungGio == maKhungGio &&
                 roomIds.Contains(x.MaPhong) &&
-                x.TrangThai != StatusCancelled)
+                x.TrangThai != StatusCancelled);
+
+        if (!string.IsNullOrWhiteSpace(excludeMaLichHen))
+            query = query.Where(x => x.MaLichHen != excludeMaLichHen);
+
+        return await query
             .GroupBy(x => x.MaPhong)
             .Select(g => new { MaPhong = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.MaPhong, x => x.Count);
@@ -414,8 +541,10 @@ public class ReceptionAppointmentService : IReceptionAppointmentService
             KenhDat = x.KenhDat,
             TrangThai = x.TrangThai,
             LyDoHuy = x.LyDoHuy,
+            NoiDungKhaiBaoSucKhoe = x.NoiDungKhaiBaoSucKhoe,
             CoTheXacNhan = x.TrangThai == StatusBooked,
             CoTheHuy = (x.TrangThai is StatusBooked or StatusConfirmed) && x.TbHoSoTiemChung == null,
+            CoTheSua = (x.TrangThai is StatusBooked or StatusConfirmed) && x.TbHoSoTiemChung == null,
             CoTheTiepNhan = (x.TrangThai is StatusBooked or StatusConfirmed) && x.TbHoSoTiemChung == null
         };
     }

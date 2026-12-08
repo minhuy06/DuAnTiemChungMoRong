@@ -22,13 +22,26 @@ public class ReceptionAppointmentListItemDto
     public string KenhDat { get; set; } = string.Empty;
     public string TrangThai { get; set; } = string.Empty;
     public string? LyDoHuy { get; set; }
+    public string? NoiDungKhaiBaoSucKhoe { get; set; }
     public bool CoTheXacNhan { get; set; }
     public bool CoTheHuy { get; set; }
+    public bool CoTheSua { get; set; }
     public bool CoTheTiepNhan { get; set; }
 }
 
 public class CreateCounterAppointmentDto
 {
+    public string MaHoSoTre { get; set; } = string.Empty;
+    public string MaVacXin { get; set; } = string.Empty;
+    public DateTime NgayHen { get; set; }
+    public string MaKhungGio { get; set; } = string.Empty;
+    public string MaCoSo { get; set; } = string.Empty;
+    public string? NoiDungKhaiBaoSucKhoe { get; set; }
+}
+
+public class UpdateCounterAppointmentDto
+{
+    public string MaLichHen { get; set; } = string.Empty;
     public string MaHoSoTre { get; set; } = string.Empty;
     public string MaVacXin { get; set; } = string.Empty;
     public DateTime NgayHen { get; set; }
