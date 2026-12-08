@@ -1,15 +1,145 @@
+@model List<WebsiteTCMR.Shared.DTOs.Reception.ReceptionQueueItemDto>
+@using WebsiteTCMR.Shared.DTOs.Reception
 @{
     ViewData["Title"] = "Tiếp nhận";
+    var records = (List<ReceptionRecordDto>)ViewBag.Records;
 }
 
 <div class="tcmr-page-header">
     <div>
         <h4>Tiếp nhận</h4>
-        <p class="tcmr-subtitle">Tiếp nhận bệnh nhi, lập hồ sơ tiêm chủng và cấp số thứ tự</p>
+        <p class="tcmr-subtitle">Tiếp nhận bệnh nhi theo lịch hẹn, cấp số thứ tự và lập hồ sơ tiêm chủng</p>
     </div>
 </div>
 
-<div class="tcmr-empty">
-    <div class="tcmr-empty-title">Khung phân hệ Lễ tân — Tiếp nhận</div>
-    <p class="mb-0 small">Giao diện dùng chung đã sẵn sàng. Nghiệp vụ tiếp nhận sẽ triển khai ở bước tiếp theo.</p>
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success py-2 small">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger py-2 small">@TempData["ErrorMessage"]</div>
+}
+
+<form method="get" class="tcmr-card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Ngày</label>
+            <input type="date" name="ngayHen" value="@ViewBag.NgayHen" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold mb-1">Từ khóa</label>
+            <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control form-control-sm" placeholder="Tên trẻ, phụ huynh, SĐT..." />
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Lọc</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Xóa</a>
+        </div>
+    </div>
+</form>
+
+<h5 class="fw-bold text-primary mb-2">Hàng đợi chờ tiếp nhận</h5>
+<div class="tcmr-card overflow-hidden mb-4">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 tcmr-table">
+            <thead>
+                <tr>
+                    <th>Trẻ / Phụ huynh</th>
+                    <th>Vắc-xin</th>
+                    <th>Khung giờ</th>
+                    <th>Phòng</th>
+                    <th>Trạng thái lịch</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="6" class="text-center text-muted py-4">Không có lịch chờ tiếp nhận.</td></tr>
+            }
+            else
+            {
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@item.TenTre</div>
+                            <div class="small text-muted">@item.TenPhuHuynh · @item.SdtPhuHuynh</div>
+                        </td>
+                        <td>@item.TenVacXin</td>
+                        <td>@item.TenKhungGio</td>
+                        <td>
+                            <div>@item.TenCoSo</div>
+                            <div class="small text-muted">@item.TenPhong</div>
+                        </td>
+                        <td><span class="badge tcmr-badge-soft">@item.TrangThaiLichHen</span></td>
+                        <td class="text-end">
+                            <form asp-action="CheckIn" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.MaLichHen" />
+                                <input type="hidden" name="ngayHen" value="@ViewBag.NgayHen" />
+                                <button type="submit" class="btn btn-primary btn-sm"
+                                        onclick="return confirm('Tiếp nhận bệnh nhi @item.TenTre?');">
+                                    Tiếp nhận
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<h5 class="fw-bold text-primary mb-2">Đã tiếp nhận trong ngày</h5>
+<div class="tcmr-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 tcmr-table">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Trẻ</th>
+                    <th>Vắc-xin</th>
+                    <th>Phòng</th>
+                    <th>Thời điểm</th>
+                    <th>HS tiêm</th>
+                    <th>Hóa đơn</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (records.Count == 0)
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">Chưa có lượt tiếp nhận.</td></tr>
+            }
+            else
+            {
+                foreach (var r in records)
+                {
+                    <tr>
+                        <td class="fw-bold">@r.SoThuTu</td>
+                        <td>
+                            <div>@r.TenTre</div>
+                            <div class="small text-muted">@r.TenPhuHuynh</div>
+                        </td>
+                        <td>@r.TenVacXin</td>
+                        <td>@r.TenPhong</td>
+                        <td>@r.ThoiDiemTiepNhan.ToString("HH:mm dd/MM")</td>
+                        <td><span class="badge tcmr-badge-soft">@r.TrangThai</span></td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(r.MaHoaDon))
+                            {
+                                <a asp-controller="ThanhToan" asp-action="Details" asp-route-id="@r.MaHoaDon">@r.TrangThaiHoaDon</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
 </div>

@@ -1,0 +1,83 @@
+@model WebsiteTCMR.Shared.DTOs.Reception.InvoiceDetailDto
+@{
+    Layout = null;
+    ViewData["Title"] = $"Biên lai {Model.MaHoaDon}";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body { padding: 24px; }
+        @@media print {
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print mb-3 d-flex gap-2">
+        <button class="btn btn-primary" onclick="window.print()">In</button>
+        <a class="btn btn-outline-secondary" href="@Url.Action("Details", new { id = Model.MaHoaDon })">Quay lại</a>
+    </div>
+
+    <div class="border p-4">
+        <h4 class="text-center fw-bold text-primary mb-1">BIÊN LAI THANH TOÁN</h4>
+        <p class="text-center text-muted small mb-4">Hệ thống Quản lý Tiêm chủng Mở rộng &amp; Dịch vụ cho Trẻ em — TP. Đà Nẵng</p>
+
+        <div class="row mb-3">
+            <div class="col-6">
+                <div><strong>Mã HĐ:</strong> @Model.MaHoaDon</div>
+                <div><strong>Biên lai:</strong> @(Model.SoBienLai ?? "—")</div>
+                <div><strong>Cơ sở:</strong> @Model.TenCoSo</div>
+            </div>
+            <div class="col-6">
+                <div><strong>Trẻ:</strong> @Model.TenTre</div>
+                <div><strong>Phụ huynh:</strong> @Model.TenPhuHuynh</div>
+                <div><strong>SĐT:</strong> @Model.SdtPhuHuynh</div>
+            </div>
+        </div>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Vắc-xin</th>
+                    <th class="text-end">Đơn giá</th>
+                    <th class="text-end">SL</th>
+                    <th class="text-end">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var line in Model.ChiTiet)
+            {
+                <tr>
+                    <td>@line.TenVacXin</td>
+                    <td class="text-end">@line.DonGia.ToString("N0")</td>
+                    <td class="text-end">@line.SoLuong</td>
+                    <td class="text-end">@line.ThanhTien.ToString("N0")</td>
+                </tr>
+            }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end">Tổng cộng</th>
+                    <th class="text-end">@Model.TongTien.ToString("N0") đ</th>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="row mt-4">
+            <div class="col-6">
+                <div>Trạng thái: <strong>@Model.TrangThai</strong></div>
+                <div>Phương thức: @(Model.PhuongThuc ?? "—")</div>
+                <div>Thời điểm: @(Model.ThoiDiemXacNhan?.ToString("HH:mm dd/MM/yyyy") ?? "—")</div>
+            </div>
+            <div class="col-6 text-center">
+                <div class="mb-5">Thu ngân ký xác nhận</div>
+                <div>______________________</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

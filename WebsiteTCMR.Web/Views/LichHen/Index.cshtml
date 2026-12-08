@@ -1,3 +1,4 @@
+@model List<WebsiteTCMR.Shared.DTOs.Reception.ReceptionAppointmentListItemDto>
 @{
     ViewData["Title"] = "Lịch hẹn";
 }
@@ -8,11 +9,150 @@
         <p class="tcmr-subtitle">Quản lý lịch hẹn tại quầy — tạo mới, xác nhận hoặc hủy</p>
     </div>
     <div class="tcmr-page-actions">
-        <button type="button" class="btn btn-primary fw-semibold" disabled>Tạo lịch hẹn</button>
+        <a asp-action="Create" class="btn btn-primary fw-semibold">Tạo lịch hẹn</a>
     </div>
 </div>
 
-<div class="tcmr-empty">
-    <div class="tcmr-empty-title">Khung phân hệ Lễ tân — Lịch hẹn</div>
-    <p class="mb-0 small">Giao diện dùng chung đã sẵn sàng. Nghiệp vụ danh sách / tạo / xác nhận lịch hẹn sẽ triển khai ở bước tiếp theo.</p>
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success py-2 small">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger py-2 small">@TempData["ErrorMessage"]</div>
+}
+
+<form method="get" class="tcmr-card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Ngày hẹn</label>
+            <input type="date" name="ngayHen" value="@ViewBag.NgayHen" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Trạng thái</label>
+            <select name="trangThai" class="form-select form-select-sm">
+                <option value="">-- Tất cả --</option>
+                @foreach (var st in new[] { "Đã đặt", "Đã xác nhận", "Đã tiếp nhận", "Đã hủy", "Vắng mặt" })
+                {
+                    if ((string?)ViewBag.TrangThai == st)
+                    {
+                        <option value="@st" selected>@st</option>
+                    }
+                    else
+                    {
+                        <option value="@st">@st</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Từ khóa</label>
+            <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control form-control-sm" placeholder="Tên trẻ, phụ huynh, SĐT, CCCD..." />
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Lọc</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Xóa</a>
+        </div>
+    </div>
+</form>
+
+<div class="tcmr-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 tcmr-table">
+            <thead>
+                <tr>
+                    <th>Trẻ / Phụ huynh</th>
+                    <th>Vắc-xin</th>
+                    <th>Ngày / Giờ</th>
+                    <th>Cơ sở / Phòng</th>
+                    <th>Kênh</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">Không có lịch hẹn theo bộ lọc.</td></tr>
+            }
+            else
+            {
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@item.TenTre</div>
+                            <div class="small text-muted">@item.TenPhuHuynh · @item.SdtPhuHuynh</div>
+                        </td>
+                        <td>@item.TenVacXin</td>
+                        <td>
+                            <div>@item.NgayHen.ToString("dd/MM/yyyy")</div>
+                            <div class="small text-muted">@item.TenKhungGio</div>
+                        </td>
+                        <td>
+                            <div>@item.TenCoSo</div>
+                            <div class="small text-muted">@item.TenPhong</div>
+                        </td>
+                        <td>@item.KenhDat</td>
+                        <td><span class="badge tcmr-badge-soft">@item.TrangThai</span></td>
+                        <td class="text-end text-nowrap">
+                            @if (item.CoTheXacNhan)
+                            {
+                                <form asp-action="Confirm" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.MaLichHen" />
+                                    <input type="hidden" name="ngayHen" value="@ViewBag.NgayHen" />
+                                    <button type="submit" class="btn btn-success btn-sm">Xác nhận</button>
+                                </form>
+                            }
+                            @if (item.CoTheHuy)
+                            {
+                                <button type="button" class="btn btn-outline-danger btn-sm"
+                                        data-bs-toggle="modal" data-bs-target="#cancelModal"
+                                        data-id="@item.MaLichHen" data-name="@item.TenTre">Hủy</button>
+                            }
+                            @if (!item.CoTheXacNhan && !item.CoTheHuy)
+                            {
+                                <span class="text-muted small">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
 </div>
+
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="Cancel" method="post" class="modal-content">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="cancel-id" />
+            <input type="hidden" name="ngayHen" value="@ViewBag.NgayHen" />
+            <div class="modal-header">
+                <h5 class="modal-title">Hủy lịch hẹn</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted" id="cancel-label"></p>
+                <label class="form-label fw-semibold">Lý do hủy</label>
+                <textarea name="lyDoHuy" class="form-control" rows="3" required maxlength="500"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="submit" class="btn btn-danger">Xác nhận hủy</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('cancelModal')?.addEventListener('show.bs.modal', function (e) {
+        const btn = e.relatedTarget;
+        document.getElementById('cancel-id').value = btn.getAttribute('data-id');
+        document.getElementById('cancel-label').textContent = 'Trẻ: ' + (btn.getAttribute('data-name') || '');
+    });
+</script>
+}
