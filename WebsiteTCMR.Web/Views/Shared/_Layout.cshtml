@@ -53,6 +53,10 @@
                                 <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "ThanhToan" ? "active" : null)"
                                    asp-area="" asp-controller="ThanhToan" asp-action="Index">Thanh toán</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "BaoCao" ? "active" : null)"
+                                   asp-area="" asp-controller="BaoCao" asp-action="Index">Báo cáo</a>
+                            </li>
                         }
                     </ul>
 

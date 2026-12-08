@@ -253,6 +253,108 @@ body {
   color: #842029;
 }
 
+.tcmr-report-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  border-color: #dbe7ff;
+}
+
+.tcmr-report-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1.25rem rgba(13, 110, 253, 0.12);
+  border-color: #b6d4fe;
+}
+
+.tcmr-report-card-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tcmr-primary-soft);
+  color: var(--tcmr-primary-dark);
+  font-weight: 800;
+  margin-bottom: 0.85rem;
+}
+
+.tcmr-kpi {
+  background: var(--tcmr-surface);
+  border: 1px solid var(--tcmr-border);
+  border-radius: var(--tcmr-radius);
+  box-shadow: var(--tcmr-shadow);
+  padding: 1rem 1.1rem;
+  height: 100%;
+}
+
+.tcmr-kpi-warn {
+  border-color: #ffe69c;
+  background: #fffbeb;
+}
+
+.tcmr-kpi-label {
+  color: var(--tcmr-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.35rem;
+}
+
+.tcmr-kpi-value {
+  color: var(--tcmr-primary);
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.tcmr-kpi-note {
+  margin-top: 0.35rem;
+  color: var(--tcmr-muted);
+  font-size: 0.8rem;
+}
+
+.tcmr-rate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  min-width: 7rem;
+}
+
+.tcmr-rate-bar {
+  width: 3.5rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: #e9ecef;
+  overflow: hidden;
+}
+
+.tcmr-rate-bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #6ea8fe, #0d6efd);
+  border-radius: inherit;
+}
+
+@media print {
+  .tcmr-navbar,
+  .tcmr-footer,
+  .no-print,
+  .tcmr-page-actions,
+  .tcmr-filter {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  .tcmr-card,
+  .tcmr-kpi {
+    box-shadow: none !important;
+  }
+}
+
 .btn-primary {
   background-color: var(--tcmr-primary);
   border-color: var(--tcmr-primary);
