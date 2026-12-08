@@ -17,19 +17,86 @@
                 <p class="tcmr-subtitle">Quản lý thông tin con em và tiền sử dị ứng phục vụ tiêm chủng</p>
             </div>
             <div class="tcmr-page-actions">
-                <button type="button" id="btn-add-child" class="btn btn-primary fw-semibold" disabled>
+                <button type="button" id="btn-add-child" class="btn btn-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#childModal">
                     Thêm hồ sơ trẻ
                 </button>
             </div>
         </div>
 
-        <div class="tcmr-empty">
+        <div id="children-alert" class="alert d-none py-2 small" role="alert"></div>
+
+        <div id="children-empty" class="tcmr-empty d-none">
             <div class="tcmr-empty-title">Chưa có hồ sơ trẻ</div>
-            <p class="mb-0 small">Khung giao diện đã sẵn sàng. Nghiệp vụ thêm/sửa hồ sơ trẻ sẽ được triển khai ở bước tiếp theo.</p>
+            <p class="mb-3 small">Hãy thêm hồ sơ con em để đặt lịch tiêm và theo dõi tiêm chủng.</p>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#childModal">Thêm hồ sơ trẻ</button>
         </div>
+
+        <div id="children-list" class="row g-3"></div>
     </main>
 
     <div id="app-footer"></div>
+
+    <!-- Modal thêm / sửa -->
+    <div class="modal fade" id="childModal" tabindex="-1" aria-labelledby="childModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <form id="child-form">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold text-primary" id="childModalTitle">Thêm hồ sơ trẻ</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="maHoSoTre" value="" />
+                        <div id="child-form-alert" class="alert d-none py-2 small" role="alert"></div>
+
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label for="hoTen" class="form-label fw-semibold">Họ và tên trẻ <span class="text-danger">*</span></label>
+                                <input type="text" id="hoTen" class="form-control" maxlength="150" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="gioiTinh" class="form-label fw-semibold">Giới tính <span class="text-danger">*</span></label>
+                                <select id="gioiTinh" class="form-select" required>
+                                    <option value="Nam">Nam</option>
+                                    <option value="Nữ">Nữ</option>
+                                    <option value="Khác">Khác</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="ngaySinh" class="form-label fw-semibold">Ngày sinh <span class="text-danger">*</span></label>
+                                <input type="date" id="ngaySinh" class="form-control" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="quanHeVoiTre" class="form-label fw-semibold">Quan hệ với trẻ <span class="text-danger">*</span></label>
+                                <select id="quanHeVoiTre" class="form-select" required>
+                                    <option value="Cha">Cha</option>
+                                    <option value="Mẹ">Mẹ</option>
+                                    <option value="Ông nội">Ông nội</option>
+                                    <option value="Bà nội">Bà nội</option>
+                                    <option value="Ông ngoại">Ông ngoại</option>
+                                    <option value="Bà ngoại">Bà ngoại</option>
+                                    <option value="Người giám hộ">Người giám hộ</option>
+                                    <option value="Khác">Khác</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="maDinhDanh" class="form-label fw-semibold">Mã định danh</label>
+                                <input type="text" id="maDinhDanh" class="form-control" maxlength="30" placeholder="Tùy chọn" />
+                            </div>
+                            <div class="col-12">
+                                <label for="tienSuDiUng" class="form-label fw-semibold">Tiền sử dị ứng</label>
+                                <textarea id="tienSuDiUng" class="form-control" rows="3" maxlength="500" placeholder="VD: Dị ứng trứng gà, đạm sữa..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" id="btn-save-child" class="btn btn-primary fw-semibold">Lưu hồ sơ</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script type="module" src="/js/pages/children.js"></script>
