@@ -29,8 +29,7 @@ public class BaoCaoController : Controller
         var report = await _reportService.GetRevenueReportAsync(from, to);
 
         ViewData["Title"] = "Báo cáo đối chiếu doanh thu";
-        ViewBag.TuNgay = from.ToString("yyyy-MM-dd");
-        ViewBag.DenNgay = to.ToString("yyyy-MM-dd");
+        BindReportRange(from, to, report.TuNgay, report.DenNgay);
         return View(report);
     }
 
@@ -41,9 +40,19 @@ public class BaoCaoController : Controller
         var report = await _reportService.GetAppointmentStatsAsync(from, to);
 
         ViewData["Title"] = "Thống kê lịch hẹn theo ca";
-        ViewBag.TuNgay = from.ToString("yyyy-MM-dd");
-        ViewBag.DenNgay = to.ToString("yyyy-MM-dd");
+        BindReportRange(from, to, report.TuNgay, report.DenNgay);
         return View(report);
+    }
+
+    private void BindReportRange(DateOnly requestedFrom, DateOnly requestedTo, DateOnly actualFrom, DateOnly actualTo)
+    {
+        ViewBag.TuNgay = actualFrom.ToString("yyyy-MM-dd");
+        ViewBag.DenNgay = actualTo.ToString("yyyy-MM-dd");
+        if (requestedFrom != actualFrom || requestedTo != actualTo)
+        {
+            ViewBag.RangeWarning =
+                $"Khoảng ngày tối đa 366 ngày. Hệ thống đã điều chỉnh thành {actualFrom:dd/MM/yyyy} – {actualTo:dd/MM/yyyy} để lấy dữ liệu gần nhất.";
+        }
     }
 
     private static (DateOnly From, DateOnly To) ResolveRange(DateTime? tuNgay, DateTime? denNgay, int defaultDays)

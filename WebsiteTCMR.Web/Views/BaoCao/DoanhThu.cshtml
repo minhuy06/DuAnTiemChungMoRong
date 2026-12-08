@@ -14,6 +14,11 @@
     </div>
 </div>
 
+@if (ViewBag.RangeWarning != null)
+{
+    <div class="alert alert-warning py-2 small no-print">@ViewBag.RangeWarning</div>
+}
+
 <form method="get" class="tcmr-card tcmr-filter p-3 mb-3 no-print">
     <div class="row g-2 align-items-end">
         <div class="col-md-3">
@@ -29,6 +34,7 @@
             <a asp-action="DoanhThu" class="btn btn-outline-secondary btn-sm">Mặc định</a>
         </div>
     </div>
+    <div class="form-text small mt-2">Khoảng lọc tối đa 1 năm. Nên chọn gần ngày hiện tại nếu vừa phát sinh hóa đơn.</div>
 </form>
 
 <div class="row g-3 mb-3">

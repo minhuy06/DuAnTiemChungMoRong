@@ -211,8 +211,9 @@ public class ReceptionReportService : IReceptionReportService
         if (denNgay < tuNgay)
             (tuNgay, denNgay) = (denNgay, tuNgay);
 
-        // Giới hạn khoảng tối đa 366 ngày để tránh tải quá lớn
+        // Giới hạn tối đa 366 ngày: giữ ngày kết thúc (thường là hiện tại),
+        // kéo ngày bắt đầu lên — tránh cắt mất dữ liệu gần đây.
         if (denNgay > tuNgay.AddDays(366))
-            denNgay = tuNgay.AddDays(366);
+            tuNgay = denNgay.AddDays(-366);
     }
 }
