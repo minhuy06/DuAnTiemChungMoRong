@@ -20,9 +20,20 @@ public class AppointmentDto
     public string? LyDoHuy { get; set; }
     public DateTime NgayTao { get; set; }
     public bool CoTheHuy { get; set; }
+    public bool CoTheSua { get; set; }
 }
 
 public class CreateAppointmentDto
+{
+    public string MaHoSoTre { get; set; } = string.Empty;
+    public string MaVacXin { get; set; } = string.Empty;
+    public DateTime NgayHen { get; set; }
+    public string MaKhungGio { get; set; } = string.Empty;
+    public string MaCoSo { get; set; } = string.Empty;
+    public string? NoiDungKhaiBaoSucKhoe { get; set; }
+}
+
+public class UpdateAppointmentDto
 {
     public string MaHoSoTre { get; set; } = string.Empty;
     public string MaVacXin { get; set; } = string.Empty;

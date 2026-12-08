@@ -19,9 +19,13 @@ const selVaccine = document.getElementById("maVacXin");
 const inputDate = document.getElementById("ngayHen");
 const selSlot = document.getElementById("maKhungGio");
 const selFacility = document.getElementById("maCoSo");
+const editIdInput = document.getElementById("edit-maLichHen");
+const bookModalTitle = document.getElementById("bookModalTitle");
+const editHint = document.getElementById("edit-hint");
 
 let bookModal = null;
 let cancelModal = null;
+let appointmentCache = [];
 
 const pager = createPager({
     pageSize: 10,
@@ -92,13 +96,20 @@ function renderAppointmentRows(items, totalItems) {
                 <div class="small text-muted">${escapeHtml(a.tenPhong)}</div>
             </td>
             <td>${statusBadge(a.trangThai)}</td>
-            <td class="text-end">
+            <td class="text-end text-nowrap">
+                ${a.coTheSua
+                    ? `<button type="button" class="btn btn-outline-primary btn-sm btn-edit" data-id="${escapeHtml(a.maLichHen)}">Sửa</button>`
+                    : ""}
                 ${a.coTheHuy
                     ? `<button type="button" class="btn btn-outline-danger btn-sm btn-cancel" data-id="${escapeHtml(a.maLichHen)}">Hủy</button>`
-                    : `<span class="text-muted small">—</span>`}
+                    : (!a.coTheSua ? `<span class="text-muted small">—</span>` : "")}
             </td>
         </tr>
     `).join("");
+
+    tbody.querySelectorAll(".btn-edit").forEach((btn) => {
+        btn.addEventListener("click", () => openEdit(btn.getAttribute("data-id")));
+    });
 
     tbody.querySelectorAll(".btn-cancel").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -145,9 +156,11 @@ async function loadAppointments() {
             return;
         }
 
-        pager.setItems(Array.isArray(body.data) ? body.data : []);
+        appointmentCache = Array.isArray(body.data) ? body.data : [];
+        pager.setItems(appointmentCache);
     } catch (err) {
         countEl.textContent = "0";
+        appointmentCache = [];
         tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">${escapeHtml(err.message || "Lỗi kết nối.")}</td></tr>`;
         pagerHost.innerHTML = "";
     }
@@ -256,6 +269,10 @@ async function loadFacilityOptions() {
 
 function resetBookForm() {
     bookForm.reset();
+    editIdInput.value = "";
+    bookModalTitle.textContent = "Đặt lịch hẹn";
+    btnSaveBook.textContent = "Xác nhận đặt lịch";
+    editHint.classList.add("d-none");
     setMinDate();
     hideAlert(bookAlert);
     facilityHint.classList.add("d-none");
@@ -263,6 +280,56 @@ function resetBookForm() {
     fillSelect(selFacility, [], "-- Chọn khung giờ trước --", () => ({ value: "", label: "" }));
     selSlot.disabled = true;
     selFacility.disabled = true;
+}
+
+async function openEdit(maLichHen) {
+    const item = appointmentCache.find((a) => a.maLichHen === maLichHen);
+    if (!item) {
+        showAlert(pageAlert, "Không tìm thấy lịch hẹn để sửa.");
+        return;
+    }
+
+    resetBookForm();
+    editIdInput.value = item.maLichHen;
+    bookModalTitle.textContent = "Sửa lịch hẹn";
+    btnSaveBook.textContent = "Lưu thay đổi";
+    editHint.classList.remove("d-none");
+    hideAlert(bookAlert);
+
+    await Promise.all([loadChildrenOptions(), loadVaccineOptions()]);
+
+    const ngay = item.ngayHen ? String(item.ngayHen).substring(0, 10) : "";
+    if (ngay && (!inputDate.min || ngay >= inputDate.min)) {
+        inputDate.value = ngay;
+    } else if (ngay) {
+        // Cho phép giữ ngày cũ nếu vẫn còn trong quá khứ gần — nhưng API sẽ chặn nếu < hôm nay
+        inputDate.min = ngay < inputDate.min ? ngay : inputDate.min;
+        inputDate.value = ngay;
+    }
+
+    selChild.value = item.maHoSoTre || "";
+    selVaccine.value = item.maVacXin || "";
+    document.getElementById("noiDungKhaiBaoSucKhoe").value = item.noiDungKhaiBaoSucKhoe || "";
+
+    await loadSlotOptions();
+    if (item.maKhungGio) {
+        selSlot.value = item.maKhungGio;
+        selSlot.disabled = false;
+    }
+    await loadFacilityOptions();
+    if (item.maCoSo) {
+        // Cho phép giữ cơ sở hiện tại kể cả khi API đánh dấu hết phòng (vì đang sửa lịch cũ)
+        if (![...selFacility.options].some((o) => o.value === item.maCoSo)) {
+            const opt = document.createElement("option");
+            opt.value = item.maCoSo;
+            opt.textContent = item.tenCoSo || item.maCoSo;
+            selFacility.appendChild(opt);
+        }
+        selFacility.value = item.maCoSo;
+        selFacility.disabled = false;
+    }
+
+    bookModal.show();
 }
 
 inputDate.addEventListener("change", () => loadSlotOptions());
@@ -279,6 +346,7 @@ bookForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     hideAlert(bookAlert);
 
+    const editId = (editIdInput.value || "").trim();
     const dto = {
         maHoSoTre: selChild.value,
         maVacXin: selVaccine.value,
@@ -295,21 +363,24 @@ bookForm.addEventListener("submit", async (e) => {
 
     btnSaveBook.disabled = true;
     const old = btnSaveBook.textContent;
-    btnSaveBook.textContent = "Đang đặt...";
+    btnSaveBook.textContent = editId ? "Đang lưu..." : "Đang đặt...";
 
     try {
-        const { ok, body } = await apiFetch("/appointments", {
-            method: "POST",
-            body: JSON.stringify(dto)
-        });
+        const { ok, body } = await apiFetch(
+            editId ? `/appointments/${encodeURIComponent(editId)}` : "/appointments",
+            {
+                method: editId ? "PUT" : "POST",
+                body: JSON.stringify(dto)
+            }
+        );
 
         if (!ok || !body?.success) {
-            showAlert(bookAlert, body?.message || "Đặt lịch thất bại.");
+            showAlert(bookAlert, body?.message || (editId ? "Cập nhật lịch thất bại." : "Đặt lịch thất bại."));
             return;
         }
 
         bookModal.hide();
-        showAlert(pageAlert, body.message || "Đặt lịch thành công.", "success");
+        showAlert(pageAlert, body.message || (editId ? "Cập nhật lịch thành công." : "Đặt lịch thành công."), "success");
         await loadAppointments();
     } catch (err) {
         showAlert(bookAlert, err.message || "Không thể kết nối máy chủ.");

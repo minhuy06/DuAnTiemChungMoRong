@@ -7,6 +7,7 @@ public interface IAppointmentService
 {
     Task<ServiceResult<List<AppointmentDto>>> GetMyAppointmentsAsync(string maTk);
     Task<ServiceResult<AppointmentDto>> CreateAsync(string maTk, CreateAppointmentDto dto);
+    Task<ServiceResult<AppointmentDto>> UpdateAsync(string maTk, string maLichHen, UpdateAppointmentDto dto);
     Task<ServiceResult<AppointmentDto>> CancelAsync(string maTk, string maLichHen, CancelAppointmentDto dto);
     Task<ServiceResult<List<VaccineOptionDto>>> GetVaccinesAsync();
     Task<ServiceResult<List<SlotOptionDto>>> GetSlotsAsync(DateTime ngayHen);

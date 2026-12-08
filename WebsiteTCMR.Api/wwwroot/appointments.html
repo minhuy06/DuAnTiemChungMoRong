@@ -14,7 +14,7 @@
         <div class="tcmr-page-header">
             <div>
                 <h4>Lịch hẹn</h4>
-                <p class="tcmr-subtitle">Xem danh sách lịch hẹn đã đăng ký và tạo lịch tiêm mới</p>
+                <p class="tcmr-subtitle">Xem, đặt mới, sửa hoặc hủy lịch tiêm trực tuyến</p>
             </div>
             <div class="tcmr-page-actions">
                 <button type="button" id="btn-book-appointment" class="btn btn-primary fw-semibold"
@@ -67,7 +67,11 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                     </div>
                     <div class="modal-body">
+                        <input type="hidden" id="edit-maLichHen" value="" />
                         <div id="book-alert" class="alert d-none py-2 small" role="alert"></div>
+                        <p id="edit-hint" class="small text-muted d-none mb-3">
+                            Sửa lịch ở trạng thái <strong>Đã xác nhận</strong> sẽ đưa về <strong>Đã đặt</strong> để Lễ tân xác nhận lại.
+                        </p>
 
                         <div class="row g-3">
                             <div class="col-md-6">

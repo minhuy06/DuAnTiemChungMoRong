@@ -59,6 +59,13 @@ public class AppointmentsController : ControllerBase
         return StatusCode(result.StatusCode, result.Response);
     }
 
+    [HttpPut("{maLichHen}")]
+    public async Task<IActionResult> Update(string maLichHen, [FromBody] UpdateAppointmentDto dto)
+    {
+        var result = await _appointmentService.UpdateAsync(GetCurrentMaTk(), maLichHen, dto);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
     [HttpPut("{maLichHen}/cancel")]
     public async Task<IActionResult> Cancel(string maLichHen, [FromBody] CancelAppointmentDto dto)
     {
