@@ -2,13 +2,16 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WebsiteTCMR.Data.Services.Reception;
 using WebsiteTCMR.Shared.Constants;
+using WebsiteTCMR.Shared.DTOs.Common;
 using WebsiteTCMR.Shared.DTOs.Reception;
+using WebsiteTCMR.Web.Models;
 
 namespace WebsiteTCMR.Web.Controllers;
 
 [Authorize(Roles = Roles.LeTan)]
 public class LichHenController : Controller
 {
+    private const int PageSize = 10;
     private readonly IReceptionAppointmentService _service;
 
     public LichHenController(IReceptionAppointmentService service)
@@ -17,20 +20,22 @@ public class LichHenController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index(string? ngayHen, string? trangThai, string? keyword)
+    public async Task<IActionResult> Index(string? ngayHen, string? trangThai, string? keyword, int page = 1)
     {
         // Để trống ngày = lấy tất cả (tránh mặc định hôm nay không có dữ liệu mẫu)
         DateOnly? date = null;
         if (!string.IsNullOrWhiteSpace(ngayHen) && DateOnly.TryParse(ngayHen, out var parsed))
             date = parsed;
 
-        var list = await _service.GetAppointmentsAsync(date, trangThai, keyword);
+        var all = await _service.GetAppointmentsAsync(date, trangThai, keyword);
+        var paged = PagedResult<ReceptionAppointmentListItemDto>.From(all, page, PageSize);
 
         ViewData["Title"] = "Lịch hẹn";
         ViewBag.NgayHen = date?.ToString("yyyy-MM-dd") ?? string.Empty;
         ViewBag.TrangThai = trangThai;
         ViewBag.Keyword = keyword;
-        return View(list);
+        ViewBag.Pager = PagerViewModel.From(paged.Page, paged.PageSize, paged.TotalItems);
+        return View(paged.Items.ToList());
     }
 
     [HttpGet]

@@ -123,10 +123,134 @@ body {
   background: #f1f5fb;
   border-bottom-width: 1px;
   white-space: nowrap;
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
 }
 
 .tcmr-table tbody td {
   vertical-align: middle;
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+}
+
+.tcmr-table tbody tr:hover {
+  background: rgba(13, 110, 253, 0.035);
+}
+
+.tcmr-filter {
+  background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+}
+
+.tcmr-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.tcmr-section-head h5 {
+  margin: 0;
+  font-weight: 700;
+  color: var(--tcmr-primary);
+}
+
+.tcmr-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--tcmr-primary-soft);
+  color: var(--tcmr-primary-dark);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.tcmr-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--tcmr-border);
+  background: #fbfcfe;
+}
+
+.tcmr-pager-meta {
+  color: var(--tcmr-muted);
+  font-size: 0.85rem;
+}
+
+.tcmr-pagination .page-link {
+  color: var(--tcmr-primary);
+  border-radius: 0.45rem !important;
+  margin: 0 0.12rem;
+  border: 1px solid var(--tcmr-border);
+  min-width: 2rem;
+  text-align: center;
+}
+
+.tcmr-pagination .page-item.active .page-link {
+  background: var(--tcmr-primary);
+  border-color: var(--tcmr-primary);
+  color: #fff;
+}
+
+.tcmr-pagination .page-item.disabled .page-link {
+  color: #adb5bd;
+  background: #fff;
+}
+
+.tcmr-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35em 0.65em;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tcmr-status-booked,
+.tcmr-status-pending {
+  background: #e7f1ff;
+  color: #0b5ed7;
+}
+
+.tcmr-status-confirmed,
+.tcmr-status-info {
+  background: #cff4fc;
+  color: #087990;
+}
+
+.tcmr-status-received,
+.tcmr-status-success,
+.tcmr-status-paid {
+  background: #d1e7dd;
+  color: #0f5132;
+}
+
+.tcmr-status-cancelled,
+.tcmr-status-muted {
+  background: #e9ecef;
+  color: #495057;
+}
+
+.tcmr-status-warning,
+.tcmr-status-unpaid {
+  background: #fff3cd;
+  color: #664d03;
+}
+
+.tcmr-status-danger {
+  background: #f8d7da;
+  color: #842029;
 }
 
 .btn-primary {

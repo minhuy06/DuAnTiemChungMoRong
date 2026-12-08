@@ -1,6 +1,8 @@
 @model List<WebsiteTCMR.Shared.DTOs.Reception.InvoiceListItemDto>
+@using WebsiteTCMR.Web.Models
 @{
     ViewData["Title"] = "Thanh toán hóa đơn";
+    var pager = (PagerViewModel)ViewBag.Pager;
 }
 
 <div class="tcmr-page-header">
@@ -19,7 +21,7 @@
     <div class="alert alert-danger py-2 small">@TempData["ErrorMessage"]</div>
 }
 
-<form method="get" class="tcmr-card p-3 mb-3">
+<form method="get" class="tcmr-card tcmr-filter p-3 mb-3">
     <div class="row g-2 align-items-end">
         <div class="col-md-3">
             <label class="form-label small fw-semibold mb-1">Trạng thái</label>
@@ -49,6 +51,10 @@
     </div>
 </form>
 
+<div class="tcmr-section-head">
+    <h5>Danh sách hóa đơn <span class="tcmr-count">@pager.TotalItems</span></h5>
+</div>
+
 <div class="tcmr-card overflow-hidden">
     <div class="table-responsive">
         <table class="table table-hover mb-0 tcmr-table">
@@ -65,7 +71,14 @@
             <tbody>
             @if (Model.Count == 0)
             {
-                <tr><td colspan="6" class="text-center text-muted py-4">Không có hóa đơn.</td></tr>
+                <tr>
+                    <td colspan="6">
+                        <div class="tcmr-empty border-0 shadow-none py-5">
+                            <div class="tcmr-empty-title">Không có hóa đơn</div>
+                            <p class="mb-0 small">Hóa đơn phát sinh sau tiếp nhận sẽ hiện tại đây.</p>
+                        </div>
+                    </td>
+                </tr>
             }
             else
             {
@@ -74,12 +87,12 @@
                     <tr>
                         <td class="fw-semibold">@item.MaHoaDon</td>
                         <td>
-                            <div>@item.TenTre</div>
+                            <div class="fw-semibold">@item.TenTre</div>
                             <div class="small text-muted">@item.TenPhuHuynh · @item.SdtPhuHuynh</div>
                         </td>
                         <td>@item.TenVacXin</td>
-                        <td>@item.TongTien.ToString("N0") đ</td>
-                        <td><span class="badge tcmr-badge-soft">@item.TrangThai</span></td>
+                        <td class="fw-semibold text-nowrap">@item.TongTien.ToString("N0") đ</td>
+                        <td><partial name="_StatusBadge" model="item.TrangThai" /></td>
                         <td class="text-end text-nowrap">
                             <a asp-action="Details" asp-route-id="@item.MaHoaDon" class="btn btn-outline-primary btn-sm">Chi tiết</a>
                             @if (item.CoTheThanhToan)
@@ -97,4 +110,5 @@
             </tbody>
         </table>
     </div>
+    <partial name="_Pager" model="pager" />
 </div>

@@ -3,13 +3,16 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WebsiteTCMR.Data.Services.Reception;
 using WebsiteTCMR.Shared.Constants;
+using WebsiteTCMR.Shared.DTOs.Common;
 using WebsiteTCMR.Shared.DTOs.Reception;
+using WebsiteTCMR.Web.Models;
 
 namespace WebsiteTCMR.Web.Controllers;
 
 [Authorize(Roles = Roles.LeTan)]
 public class ThanhToanController : Controller
 {
+    private const int PageSize = 10;
     private readonly IBillingService _billingService;
 
     public ThanhToanController(IBillingService billingService)
@@ -21,13 +24,15 @@ public class ThanhToanController : Controller
         User.FindFirstValue(CurrentUserClaims.MaNhanSu) ?? string.Empty;
 
     [HttpGet]
-    public async Task<IActionResult> Index(string? trangThai, string? keyword)
+    public async Task<IActionResult> Index(string? trangThai, string? keyword, int page = 1)
     {
-        var list = await _billingService.GetInvoicesAsync(trangThai, keyword);
+        var all = await _billingService.GetInvoicesAsync(trangThai, keyword);
+        var paged = PagedResult<InvoiceListItemDto>.From(all, page, PageSize);
         ViewData["Title"] = "Thanh toán hóa đơn";
         ViewBag.TrangThai = trangThai;
         ViewBag.Keyword = keyword;
-        return View(list);
+        ViewBag.Pager = PagerViewModel.From(paged.Page, paged.PageSize, paged.TotalItems);
+        return View(paged.Items.ToList());
     }
 
     [HttpGet]

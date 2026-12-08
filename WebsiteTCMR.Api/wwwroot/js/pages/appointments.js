@@ -1,8 +1,11 @@
 import { apiFetch, requireParentAuth } from "../apiClient.js";
 import { renderNavbar, renderFooter } from "../components/navbar.js";
+import { createPager, statusClass } from "../pager.js";
 
 const tbody = document.getElementById("appointments-tbody");
 const pageAlert = document.getElementById("appointments-alert");
+const pagerHost = document.getElementById("appointments-pager");
+const countEl = document.getElementById("appointments-count");
 const bookForm = document.getElementById("book-form");
 const bookAlert = document.getElementById("book-alert");
 const cancelForm = document.getElementById("cancel-form");
@@ -19,6 +22,14 @@ const selFacility = document.getElementById("maCoSo");
 
 let bookModal = null;
 let cancelModal = null;
+
+const pager = createPager({
+    pageSize: 10,
+    onChange: (state) => {
+        renderAppointmentRows(state.items, state.totalItems);
+        pager.render(pagerHost);
+    }
+});
 
 function showAlert(box, message, type = "danger") {
     box.className = `alert alert-${type} py-2 small`;
@@ -53,15 +64,50 @@ function formatMoney(value) {
 }
 
 function statusBadge(trangThai) {
-    const map = {
-        "Đã đặt": "bg-primary",
-        "Đã xác nhận": "bg-info text-dark",
-        "Đã tiếp nhận": "bg-success",
-        "Đã hủy": "bg-secondary",
-        "Vắng mặt": "bg-warning text-dark"
-    };
-    const cls = map[trangThai] || "bg-secondary";
-    return `<span class="badge ${cls}">${escapeHtml(trangThai || "—")}</span>`;
+    const text = trangThai || "—";
+    return `<span class="tcmr-status ${statusClass(text)}">${escapeHtml(text)}</span>`;
+}
+
+function renderAppointmentRows(items, totalItems) {
+    countEl.textContent = String(totalItems);
+    if (!totalItems) {
+        tbody.innerHTML = `<tr><td colspan="7">
+            <div class="tcmr-empty border-0 shadow-none py-5">
+                <div class="tcmr-empty-title">Chưa có lịch hẹn</div>
+                <p class="mb-0 small">Nhấn <strong>Đặt lịch</strong> để đăng ký tiêm chủng.</p>
+            </div>
+        </td></tr>`;
+        pagerHost.innerHTML = "";
+        return;
+    }
+
+    tbody.innerHTML = items.map((a) => `
+        <tr>
+            <td class="fw-semibold">${escapeHtml(a.tenTre)}</td>
+            <td>${escapeHtml(a.tenVacXin)}</td>
+            <td>${formatDate(a.ngayHen)}</td>
+            <td>${escapeHtml(a.tenKhungGio)}</td>
+            <td>
+                <div>${escapeHtml(a.tenCoSo)}</div>
+                <div class="small text-muted">${escapeHtml(a.tenPhong)}</div>
+            </td>
+            <td>${statusBadge(a.trangThai)}</td>
+            <td class="text-end">
+                ${a.coTheHuy
+                    ? `<button type="button" class="btn btn-outline-danger btn-sm btn-cancel" data-id="${escapeHtml(a.maLichHen)}">Hủy</button>`
+                    : `<span class="text-muted small">—</span>`}
+            </td>
+        </tr>
+    `).join("");
+
+    tbody.querySelectorAll(".btn-cancel").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            document.getElementById("cancel-maLichHen").value = btn.getAttribute("data-id") || "";
+            document.getElementById("lyDoHuy").value = "";
+            hideAlert(cancelAlert);
+            cancelModal.show();
+        });
+    });
 }
 
 function setMinDate() {
@@ -93,45 +139,17 @@ async function loadAppointments() {
             const detail = body?.message
                 || (status === 404 ? "API lịch hẹn chưa được nạp. Hãy Restart WebsiteTCMR.Api rồi tải lại trang." : null)
                 || `Không tải được lịch hẹn (HTTP ${status}).`;
+            countEl.textContent = "0";
             tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">${escapeHtml(detail)}</td></tr>`;
+            pagerHost.innerHTML = "";
             return;
         }
 
-        const items = Array.isArray(body.data) ? body.data : [];
-        if (!items.length) {
-            tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-5">Chưa có lịch hẹn. Nhấn <strong>Đặt lịch</strong> để đăng ký.</td></tr>`;
-            return;
-        }
-
-        tbody.innerHTML = items.map((a) => `
-            <tr>
-                <td>${escapeHtml(a.tenTre)}</td>
-                <td>${escapeHtml(a.tenVacXin)}</td>
-                <td>${formatDate(a.ngayHen)}</td>
-                <td>${escapeHtml(a.tenKhungGio)}</td>
-                <td>
-                    <div>${escapeHtml(a.tenCoSo)}</div>
-                    <div class="small text-muted">${escapeHtml(a.tenPhong)}</div>
-                </td>
-                <td>${statusBadge(a.trangThai)}</td>
-                <td class="text-end">
-                    ${a.coTheHuy
-                        ? `<button type="button" class="btn btn-outline-danger btn-sm btn-cancel" data-id="${escapeHtml(a.maLichHen)}">Hủy</button>`
-                        : `<span class="text-muted small">—</span>`}
-                </td>
-            </tr>
-        `).join("");
-
-        tbody.querySelectorAll(".btn-cancel").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                document.getElementById("cancel-maLichHen").value = btn.getAttribute("data-id") || "";
-                document.getElementById("lyDoHuy").value = "";
-                hideAlert(cancelAlert);
-                cancelModal.show();
-            });
-        });
+        pager.setItems(Array.isArray(body.data) ? body.data : []);
     } catch (err) {
+        countEl.textContent = "0";
         tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">${escapeHtml(err.message || "Lỗi kết nối.")}</td></tr>`;
+        pagerHost.innerHTML = "";
     }
 }
 

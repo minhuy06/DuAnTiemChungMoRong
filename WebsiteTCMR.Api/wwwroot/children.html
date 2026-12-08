@@ -31,7 +31,15 @@
             <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#childModal">Thêm hồ sơ trẻ</button>
         </div>
 
-        <div id="children-list" class="row g-3"></div>
+        <div id="children-wrap" class="d-none">
+            <div class="tcmr-section-head">
+                <div class="fw-bold text-primary">Danh sách hồ sơ <span class="tcmr-count" id="children-count">0</span></div>
+            </div>
+            <div id="children-list" class="row g-3 mb-3"></div>
+            <div class="tcmr-card overflow-hidden">
+                <div id="children-pager"></div>
+            </div>
+        </div>
     </main>
 
     <div id="app-footer"></div>

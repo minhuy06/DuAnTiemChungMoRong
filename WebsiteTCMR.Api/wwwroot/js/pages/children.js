@@ -1,9 +1,13 @@
 import { apiFetch, requireParentAuth } from "../apiClient.js";
 import { renderNavbar, renderFooter } from "../components/navbar.js";
+import { createPager, statusClass } from "../pager.js";
 
 const listHost = document.getElementById("children-list");
+const listWrap = document.getElementById("children-wrap");
 const emptyBox = document.getElementById("children-empty");
 const pageAlert = document.getElementById("children-alert");
+const pagerHost = document.getElementById("children-pager");
+const countEl = document.getElementById("children-count");
 const form = document.getElementById("child-form");
 const formAlert = document.getElementById("child-form-alert");
 const btnSave = document.getElementById("btn-save-child");
@@ -12,6 +16,13 @@ const modalTitle = document.getElementById("childModalTitle");
 const btnAdd = document.getElementById("btn-add-child");
 
 let childModal = null;
+const pager = createPager({
+    pageSize: 6,
+    onChange: (state) => {
+        renderChildren(state.items, state.totalItems);
+        pager.render(pagerHost);
+    }
+});
 
 function showAlert(box, message, type = "danger") {
     box.className = `alert alert-${type} py-2 small`;
@@ -50,10 +61,8 @@ function calcAge(ngaySinh) {
 }
 
 function statusBadge(trangThai) {
-    if (trangThai === "Đã xác minh") {
-        return `<span class="badge bg-success">${trangThai}</span>`;
-    }
-    return `<span class="badge bg-warning text-dark">${trangThai || "Chưa xác minh"}</span>`;
+    const text = trangThai || "Chưa xác minh";
+    return `<span class="tcmr-status ${statusClass(text)}">${escapeHtml(text)}</span>`;
 }
 
 function resetForm() {
@@ -90,21 +99,24 @@ function fillForm(child) {
     hideAlert(formAlert);
 }
 
-function renderChildren(items) {
+function renderChildren(items, totalItems = items.length) {
     listHost.innerHTML = "";
+    countEl.textContent = String(totalItems);
 
-    if (!items.length) {
+    if (!totalItems) {
         emptyBox.classList.remove("d-none");
+        listWrap.classList.add("d-none");
         return;
     }
 
     emptyBox.classList.add("d-none");
+    listWrap.classList.remove("d-none");
 
     for (const child of items) {
         const col = document.createElement("div");
         col.className = "col-md-6 col-xl-4";
         col.innerHTML = `
-            <div class="tcmr-card h-100">
+            <div class="tcmr-card tcmr-child-card h-100">
                 <div class="p-3 p-md-4 h-100 d-flex flex-column">
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                         <div class="fw-bold text-primary">${escapeHtml(child.hoTen)}</div>
@@ -146,10 +158,11 @@ async function loadChildren() {
         if (!ok || !body?.success) {
             showAlert(pageAlert, body?.message || "Không thể tải danh sách hồ sơ trẻ.");
             emptyBox.classList.add("d-none");
+            listWrap.classList.add("d-none");
             listHost.innerHTML = "";
             return;
         }
-        renderChildren(Array.isArray(body.data) ? body.data : []);
+        pager.setItems(Array.isArray(body.data) ? body.data : []);
     } catch (err) {
         showAlert(pageAlert, err.message || "Lỗi kết nối máy chủ.");
     }
