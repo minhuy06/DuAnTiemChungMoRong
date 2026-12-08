@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/WebsiteTCMR.Web.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <header>
         <nav class="navbar navbar-expand-lg tcmr-navbar">
             <div class="container-fluid px-3 px-lg-4">
@@ -79,13 +79,13 @@
         </nav>
     </header>
 
-    <div class="container tcmr-main py-3">
+    <div class="container tcmr-main py-3 flex-grow-1">
         <main role="main">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="tcmr-footer">
+    <footer class="tcmr-footer mt-auto">
         <div class="container">
             &copy; 2026 - Hệ thống Quản lý Tiêm chủng Mở rộng &amp; Dịch vụ cho Trẻ em
         </div>

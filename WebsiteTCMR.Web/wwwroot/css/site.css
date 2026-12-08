@@ -12,19 +12,20 @@ html {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
-html {
-  position: relative;
+html, body {
   min-height: 100%;
 }
 
 body {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
 }
 
-main {
+.tcmr-main {
   flex: 1 0 auto;
+}
+
+.tcmr-footer {
+  margin-top: auto;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {

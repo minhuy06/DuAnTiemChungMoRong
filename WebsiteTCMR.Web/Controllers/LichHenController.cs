@@ -17,13 +17,17 @@ public class LichHenController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index(DateTime? ngayHen, string? trangThai, string? keyword)
+    public async Task<IActionResult> Index(string? ngayHen, string? trangThai, string? keyword)
     {
-        var date = ngayHen.HasValue ? DateOnly.FromDateTime(ngayHen.Value) : DateOnly.FromDateTime(DateTime.Today);
+        // Để trống ngày = lấy tất cả (tránh mặc định hôm nay không có dữ liệu mẫu)
+        DateOnly? date = null;
+        if (!string.IsNullOrWhiteSpace(ngayHen) && DateOnly.TryParse(ngayHen, out var parsed))
+            date = parsed;
+
         var list = await _service.GetAppointmentsAsync(date, trangThai, keyword);
 
         ViewData["Title"] = "Lịch hẹn";
-        ViewBag.NgayHen = date.ToString("yyyy-MM-dd");
+        ViewBag.NgayHen = date?.ToString("yyyy-MM-dd") ?? string.Empty;
         ViewBag.TrangThai = trangThai;
         ViewBag.Keyword = keyword;
         return View(list);
@@ -60,20 +64,20 @@ public class LichHenController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Confirm(string id, DateTime? ngayHen)
+    public async Task<IActionResult> Confirm(string id, string? ngayHen)
     {
         var result = await _service.ConfirmAsync(id);
         TempData[result.IsSuccess ? "SuccessMessage" : "ErrorMessage"] = result.Response.Message;
-        return RedirectToAction(nameof(Index), new { ngayHen = ngayHen?.ToString("yyyy-MM-dd") });
+        return RedirectToAction(nameof(Index), new { ngayHen });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Cancel(string id, string lyDoHuy, DateTime? ngayHen)
+    public async Task<IActionResult> Cancel(string id, string lyDoHuy, string? ngayHen)
     {
         var result = await _service.CancelAsync(id, new CancelCounterAppointmentDto { LyDoHuy = lyDoHuy });
         TempData[result.IsSuccess ? "SuccessMessage" : "ErrorMessage"] = result.Response.Message;
-        return RedirectToAction(nameof(Index), new { ngayHen = ngayHen?.ToString("yyyy-MM-dd") });
+        return RedirectToAction(nameof(Index), new { ngayHen });
     }
 
     [HttpGet]
