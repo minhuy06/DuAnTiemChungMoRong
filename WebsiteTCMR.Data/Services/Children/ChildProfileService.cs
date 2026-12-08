@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using WebsiteTCMR.Data.Context;
 using WebsiteTCMR.Data.Entities;
@@ -164,8 +165,12 @@ public class ChildProfileService : IChildProfileService
             return "Giới tính không hợp lệ.";
 
         var id = NormalizeOptional(maDinhDanh);
-        if (id != null && id.Length > 30)
-            return "Mã định danh tối đa 30 ký tự.";
+        if (id != null)
+        {
+            // Mã định danh cá nhân (12 số) — tùy chọn; nếu nhập phải đúng định dạng & unique (xử lý ở Create/Update)
+            if (!Regex.IsMatch(id, @"^\d{12}$"))
+                return "Mã định danh phải gồm đúng 12 chữ số (để trống nếu chưa có).";
+        }
 
         var allergy = NormalizeOptional(tienSuDiUng);
         if (allergy != null && allergy.Length > 500)

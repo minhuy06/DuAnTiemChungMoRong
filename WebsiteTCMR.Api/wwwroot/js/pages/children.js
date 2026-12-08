@@ -107,10 +107,7 @@ function renderChildren(items) {
             <div class="tcmr-card h-100">
                 <div class="p-3 p-md-4 h-100 d-flex flex-column">
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                        <div>
-                            <div class="fw-bold text-primary">${escapeHtml(child.hoTen)}</div>
-                            <div class="small text-muted">${escapeHtml(child.maHoSoTre)}</div>
-                        </div>
+                        <div class="fw-bold text-primary">${escapeHtml(child.hoTen)}</div>
                         ${statusBadge(child.trangThai)}
                     </div>
                     <dl class="row small mb-3 g-1">
@@ -178,12 +175,19 @@ form.addEventListener("submit", async (e) => {
     hideAlert(formAlert);
 
     const maHoSoTre = document.getElementById("maHoSoTre").value.trim();
+    const maDinhDanh = document.getElementById("maDinhDanh").value.trim();
+
+    if (maDinhDanh && !/^\d{12}$/.test(maDinhDanh)) {
+        showAlert(formAlert, "Mã định danh phải gồm đúng 12 chữ số (để trống nếu chưa có).");
+        return;
+    }
+
     const dto = {
         hoTen: document.getElementById("hoTen").value.trim(),
         ngaySinh: document.getElementById("ngaySinh").value,
         gioiTinh: document.getElementById("gioiTinh").value,
         quanHeVoiTre: document.getElementById("quanHeVoiTre").value,
-        maDinhDanh: document.getElementById("maDinhDanh").value.trim(),
+        maDinhDanh,
         tienSuDiUng: document.getElementById("tienSuDiUng").value.trim()
     };
 
