@@ -88,9 +88,12 @@ function fillSelect(select, items, placeholder, mapFn) {
 async function loadAppointments() {
     hideAlert(pageAlert);
     try {
-        const { ok, body } = await apiFetch("/appointments");
+        const { ok, status, body } = await apiFetch("/appointments");
         if (!ok || !body?.success) {
-            tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">${escapeHtml(body?.message || "Không tải được lịch hẹn.")}</td></tr>`;
+            const detail = body?.message
+                || (status === 404 ? "API lịch hẹn chưa được nạp. Hãy Restart WebsiteTCMR.Api rồi tải lại trang." : null)
+                || `Không tải được lịch hẹn (HTTP ${status}).`;
+            tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">${escapeHtml(detail)}</td></tr>`;
             return;
         }
 
