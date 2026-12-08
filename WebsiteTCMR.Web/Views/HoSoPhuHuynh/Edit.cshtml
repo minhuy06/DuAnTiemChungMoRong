@@ -1,0 +1,100 @@
+@model WebsiteTCMR.Shared.DTOs.Reception.ReceptionGuardianDto
+@{
+    ViewData["Title"] = "Cập nhật hồ sơ phụ huynh";
+}
+
+<div class="tcmr-page-header">
+    <div>
+        <h4>Cập nhật hồ sơ phụ huynh</h4>
+        <p class="tcmr-subtitle">Chỉnh thông tin liên hệ và định danh tại quầy Lễ tân</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Quay lại tra cứu</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success py-2 small">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger py-2 small">@TempData["ErrorMessage"]</div>
+}
+
+<form asp-action="Edit" method="post" class="tcmr-card p-4">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="MaTK" />
+    <input type="hidden" asp-for="MaKhachHang" />
+    <input type="hidden" asp-for="TenDangNhap" />
+    <input type="hidden" asp-for="TrangThaiTaiKhoan" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label small text-muted">Mã khách hàng</label>
+            <input value="@Model.MaKhachHang" class="form-control bg-light" readonly />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small text-muted">Tên đăng nhập</label>
+            <input value="@Model.TenDangNhap" class="form-control bg-light" readonly />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small text-muted">Trạng thái tài khoản</label>
+            <input value="@Model.TrangThaiTaiKhoan" class="form-control bg-light" readonly />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+            <input asp-for="HoTen" class="form-control" />
+            <span asp-validation-for="HoTen" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Ngày sinh</label>
+            <input asp-for="NgaySinh" type="date" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Giới tính</label>
+            <select asp-for="GioiTinh" class="form-select">
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+                <option value="Khác">Khác</option>
+            </select>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Số CCCD <span class="text-danger">*</span></label>
+            <input asp-for="SoCCCD" class="form-control" />
+            <span asp-validation-for="SoCCCD" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Số điện thoại (10 số) <span class="text-danger">*</span></label>
+            <input asp-for="SDT" class="form-control" maxlength="10" />
+            <span asp-validation-for="SDT" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Email</label>
+            <input asp-for="Email" type="email" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Xác thực VNeID <span class="text-danger">*</span></label>
+            <select asp-for="TrangThaiVNeID" class="form-select">
+                <option value="Đã xác thực">Đã xác thực</option>
+                <option value="Chưa xác thực">Chưa xác thực</option>
+            </select>
+        </div>
+
+        <div class="col-12">
+            <label class="form-label fw-semibold">Địa chỉ thường trú</label>
+            <input asp-for="DiaChi" class="form-control" />
+        </div>
+
+        <div class="col-12 d-flex gap-2 pt-2">
+            <button type="submit" class="btn btn-primary px-4 fw-semibold">Lưu hồ sơ</button>
+            <a asp-action="Index" asp-route-keyword="@Model.SDT" class="btn btn-outline-secondary">Hủy</a>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

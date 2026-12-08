@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Báo cáo Lễ tân";
+}
+
+<div class="tcmr-page-header">
+    <div>
+        <h4>Báo cáo Lễ tân</h4>
+        <p class="tcmr-subtitle">Đối chiếu doanh thu và thống kê tỷ lệ đặt hẹn / đến khám / hủy lịch theo ca</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <a asp-action="DoanhThu" class="tcmr-card tcmr-report-card text-decoration-none d-block h-100 p-4">
+            <div class="tcmr-report-card-icon">₫</div>
+            <h5 class="fw-bold text-primary mb-2">Đối chiếu doanh thu</h5>
+            <p class="text-muted small mb-0">
+                Tổng hợp phải thu / thực thu, phân bổ theo phương thức thanh toán và danh sách hóa đơn cần đối chiếu.
+            </p>
+        </a>
+    </div>
+    <div class="col-md-6">
+        <a asp-action="LichHen" class="tcmr-card tcmr-report-card text-decoration-none d-block h-100 p-4">
+            <div class="tcmr-report-card-icon">%</div>
+            <h5 class="fw-bold text-primary mb-2">Thống kê lịch hẹn theo ca</h5>
+            <p class="text-muted small mb-0">
+                Tỷ lệ đặt hẹn, đến khám (tiếp nhận), hủy và vắng mặt theo từng khung giờ / ca làm việc.
+            </p>
+        </a>
+    </div>
+</div>

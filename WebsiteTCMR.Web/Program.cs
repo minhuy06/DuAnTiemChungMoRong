@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using WebsiteTCMR.Data.Context;
+using WebsiteTCMR.Data.Services.AdminUser;
 using WebsiteTCMR.Data.Services.Auth;
+using WebsiteTCMR.Data.Services.Reception;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,7 +12,22 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("MainDb")));
 
+// VÙNG ĐĂNG KÝ DI SERVICE
+// --- [1] Võ Minh Huy (Auth, Users, Admin Config, ML) ---
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAdminUserService, AdminUserService>();
+
+// --- [2] Trương Văn Chiến (Catalog, Vaccine, Batch Inventory) ---
+
+// --- [3] Phạm Duy Hưng (Child Profile, Booking, Reception, Billing) ---
+builder.Services.AddScoped<IReceptionAppointmentService, ReceptionAppointmentService>();
+builder.Services.AddScoped<IReceptionService, ReceptionService>();
+builder.Services.AddScoped<IBillingService, BillingService>();
+builder.Services.AddScoped<IGuardianService, GuardianService>();
+builder.Services.AddScoped<IReceptionReportService, ReceptionReportService>();
+
+// --- [4] Võ Quốc Khánh (Screening, Injection, Post-Vaccination, Certificate) ---
+
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>

@@ -1,0 +1,213 @@
+@model WebsiteTCMR.Shared.DTOs.Reception.RevenueReportDto
+@{
+    ViewData["Title"] = "Báo cáo đối chiếu doanh thu";
+}
+
+<div class="tcmr-page-header">
+    <div>
+        <h4>Đối chiếu doanh thu</h4>
+        <p class="tcmr-subtitle">Từ @Model.TuNgay.ToString("dd/MM/yyyy") đến @Model.DenNgay.ToString("dd/MM/yyyy")</p>
+    </div>
+    <div class="tcmr-page-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Quay lại</a>
+        <button type="button" class="btn btn-outline-primary btn-sm" onclick="window.print()">In / PDF</button>
+    </div>
+</div>
+
+@if (ViewBag.RangeWarning != null)
+{
+    <div class="alert alert-warning py-2 small no-print">@ViewBag.RangeWarning</div>
+}
+
+<form method="get" class="tcmr-card tcmr-filter p-3 mb-3 no-print">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Từ ngày</label>
+            <input type="date" name="tuNgay" value="@ViewBag.TuNgay" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Đến ngày</label>
+            <input type="date" name="denNgay" value="@ViewBag.DenNgay" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Xem báo cáo</button>
+            <a asp-action="DoanhThu" class="btn btn-outline-secondary btn-sm">Mặc định</a>
+        </div>
+    </div>
+    <div class="form-text small mt-2">Khoảng lọc tối đa 1 năm. Nên chọn gần ngày hiện tại nếu vừa phát sinh hóa đơn.</div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3">
+        <div class="tcmr-kpi">
+            <div class="tcmr-kpi-label">Tổng hóa đơn</div>
+            <div class="tcmr-kpi-value">@Model.TongHoaDon</div>
+            <div class="tcmr-kpi-note">Đã TT @Model.SoDaThanhToan · Chưa TT @Model.SoChuaThanhToan</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="tcmr-kpi">
+            <div class="tcmr-kpi-label">Thực thu</div>
+            <div class="tcmr-kpi-value">@Model.TongThucThu.ToString("N0")</div>
+            <div class="tcmr-kpi-note">Miễn phí @Model.SoMienPhi · Hủy @Model.SoDaHuy</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="tcmr-kpi">
+            <div class="tcmr-kpi-label">Chưa thu</div>
+            <div class="tcmr-kpi-value">@Model.TongChuaThu.ToString("N0")</div>
+            <div class="tcmr-kpi-note">Phải thu @Model.TongPhaiThu.ToString("N0") đ</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="tcmr-kpi @(Model.SoHoaDonChenhLech > 0 ? "tcmr-kpi-warn" : null)">
+            <div class="tcmr-kpi-label">Chênh lệch đối chiếu</div>
+            <div class="tcmr-kpi-value">@Model.ChenhLechDoiChieu.ToString("N0")</div>
+            <div class="tcmr-kpi-note">@Model.SoHoaDonChenhLech lệch · @Model.SoChuaDoiChieu chưa đối chiếu</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-5">
+        <div class="tcmr-section-head">
+            <h5>Theo phương thức</h5>
+        </div>
+        <div class="tcmr-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 tcmr-table">
+                    <thead>
+                        <tr>
+                            <th>Phương thức</th>
+                            <th class="text-end">Số HĐ</th>
+                            <th class="text-end">Thực thu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @if (Model.TheoPhuongThuc.Count == 0)
+                    {
+                        <tr><td colspan="3" class="text-center text-muted py-4">Chưa có giao dịch đã thu.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (var m in Model.TheoPhuongThuc)
+                        {
+                            <tr>
+                                <td>@m.PhuongThuc</td>
+                                <td class="text-end">@m.SoHoaDon</td>
+                                <td class="text-end fw-semibold">@m.TongThucThu.ToString("N0") đ</td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="tcmr-section-head">
+            <h5>Theo ngày</h5>
+        </div>
+        <div class="tcmr-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 tcmr-table">
+                    <thead>
+                        <tr>
+                            <th>Ngày</th>
+                            <th class="text-end">Số HĐ</th>
+                            <th class="text-end">Phải thu</th>
+                            <th class="text-end">Thực thu</th>
+                            <th class="text-end">Chưa thu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @if (Model.TheoNgay.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-center text-muted py-4">Không có dữ liệu trong khoảng ngày.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (var d in Model.TheoNgay)
+                        {
+                            <tr>
+                                <td>@d.Ngay.ToString("dd/MM/yyyy")</td>
+                                <td class="text-end">@d.SoHoaDon</td>
+                                <td class="text-end">@d.TongPhaiThu.ToString("N0")</td>
+                                <td class="text-end fw-semibold">@d.TongThucThu.ToString("N0")</td>
+                                <td class="text-end">@d.TongChuaThu.ToString("N0")</td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="tcmr-section-head">
+    <h5>Hóa đơn cần đối chiếu <span class="tcmr-count">@Model.ChiTietCanDoiChieu.Count</span></h5>
+</div>
+<div class="tcmr-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 tcmr-table">
+            <thead>
+                <tr>
+                    <th>Mã HĐ</th>
+                    <th>Trẻ / PH</th>
+                    <th>Trạng thái</th>
+                    <th>PTTT</th>
+                    <th class="text-end">Phải thu</th>
+                    <th class="text-end">Thực nhận</th>
+                    <th class="text-end">Chênh</th>
+                    <th>Đối chiếu</th>
+                    <th class="no-print"></th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.ChiTietCanDoiChieu.Count == 0)
+            {
+                <tr>
+                    <td colspan="9">
+                        <div class="tcmr-empty border-0 shadow-none py-4">
+                            <div class="tcmr-empty-title">Không có hóa đơn cần đối chiếu</div>
+                            <p class="mb-0 small">Các hóa đơn đã thu khớp số tiền và đã đối chiếu sẽ không hiện ở đây.</p>
+                        </div>
+                    </td>
+                </tr>
+            }
+            else
+            {
+                foreach (var item in Model.ChiTietCanDoiChieu)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.MaHoaDon</td>
+                        <td>
+                            <div>@item.TenTre</div>
+                            <div class="small text-muted">@item.TenPhuHuynh</div>
+                        </td>
+                        <td><partial name="_StatusBadge" model="item.TrangThai" /></td>
+                        <td>@(item.PhuongThuc ?? "—")</td>
+                        <td class="text-end">@item.TongTien.ToString("N0")</td>
+                        <td class="text-end">@item.SoThucNhan.ToString("N0")</td>
+                        <td class="text-end @(item.ChenhLech != 0 ? "text-danger fw-semibold" : null)">@item.ChenhLech.ToString("N0")</td>
+                        <td>
+                            @if (item.DaDoiChieu)
+                            {
+                                <span class="tcmr-status tcmr-status-paid">Đã đối chiếu</span>
+                            }
+                            else
+                            {
+                                <span class="tcmr-status tcmr-status-warning">Chưa</span>
+                            }
+                        </td>
+                        <td class="text-end no-print">
+                            <a asp-controller="ThanhToan" asp-action="Details" asp-route-id="@item.MaHoaDon" class="btn btn-outline-primary btn-sm">Chi tiết</a>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

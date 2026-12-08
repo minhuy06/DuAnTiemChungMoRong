@@ -1,10 +1,14 @@
-using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Scalar.AspNetCore;
+using System.Text;
 using WebsiteTCMR.Api.Services;
 using WebsiteTCMR.Data.Context;
+using WebsiteTCMR.Data.Services.Appointments;
 using WebsiteTCMR.Data.Services.Auth;
+using WebsiteTCMR.Data.Services.Children;
+using WebsiteTCMR.Data.Services.Profile;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,12 +21,16 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // --- [1] Võ Minh Huy (Auth, Users, Admin Config, ML) ---
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+builder.Services.AddScoped<IParentProfileService, ParentProfileService>();
 
 // --- [2] Trương Văn Chiến (Catalog, Vaccine, Batch Inventory) ---
 
 // --- [3] Phạm Duy Hưng (Child Profile, Booking, Reception, Billing) ---
+builder.Services.AddScoped<IChildProfileService, ChildProfileService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
 // --- [4] Võ Quốc Khánh (Screening, Injection, Post-Vaccination, Certificate) ---
+
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -50,6 +58,11 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    // UI thử API (tương đương Swagger) — mở /swagger khi chạy Development
+    app.MapScalarApiReference("/swagger", options =>
+    {
+        options.WithTitle("WebsiteTCMR.Api");
+    });
 }
 
 app.UseHttpsRedirection();
