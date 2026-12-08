@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Scalar.AspNetCore;
 using System.Text;
 using WebsiteTCMR.Api.Services;
 using WebsiteTCMR.Data.Context;
@@ -57,6 +58,11 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    // UI thử API (tương đương Swagger) — mở /swagger khi chạy Development
+    app.MapScalarApiReference("/swagger", options =>
+    {
+        options.WithTitle("WebsiteTCMR.Api");
+    });
 }
 
 app.UseHttpsRedirection();
