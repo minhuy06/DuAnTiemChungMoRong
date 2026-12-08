@@ -4,6 +4,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using WebsiteTCMR.Api.Services;
 using WebsiteTCMR.Data.Context;
+using WebsiteTCMR.Data.Services.Appointments;
 using WebsiteTCMR.Data.Services.Auth;
 using WebsiteTCMR.Data.Services.Children;
 using WebsiteTCMR.Data.Services.Profile;
@@ -25,6 +26,7 @@ builder.Services.AddScoped<IParentProfileService, ParentProfileService>();
 
 // --- [3] Phạm Duy Hưng (Child Profile, Booking, Reception, Billing) ---
 builder.Services.AddScoped<IChildProfileService, ChildProfileService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
 // --- [4] Võ Quốc Khánh (Screening, Injection, Post-Vaccination, Certificate) ---
 
