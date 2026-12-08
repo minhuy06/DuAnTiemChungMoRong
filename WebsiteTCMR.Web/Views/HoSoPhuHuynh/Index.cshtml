@@ -1,0 +1,115 @@
+@{
+    ViewData["Title"] = "Hồ sơ phụ huynh";
+    var keyword = ViewBag.Keyword as string;
+}
+
+<div class="tcmr-page-header">
+    <div>
+        <h4>Hồ sơ phụ huynh / người giám hộ</h4>
+        <p class="tcmr-subtitle">Tra cứu theo SĐT, CCCD, mã KH hoặc họ tên rồi cập nhật thông tin tại quầy</p>
+    </div>
+</div>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger py-2 small">@TempData["ErrorMessage"]</div>
+}
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success py-2 small">@TempData["SuccessMessage"]</div>
+}
+
+<div class="tcmr-card p-3 mb-3">
+    <label class="form-label fw-semibold">Tra cứu phụ huynh</label>
+    <div class="input-group">
+        <input type="text" id="keyword" class="form-control" value="@keyword"
+               placeholder="Nhập ít nhất 3 ký tự (SĐT / CCCD / mã KH / họ tên)..." />
+        <button type="button" id="btnSearch" class="btn btn-primary">Tìm</button>
+    </div>
+</div>
+
+<div id="results" class="tcmr-card p-3">
+    <p class="text-muted small mb-0">Nhập từ khóa rồi nhấn Tìm để xem danh sách.</p>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const searchUrl = '@Url.Action("Search")';
+    const editBase = '@Url.Action("Edit")';
+    const keywordInput = document.getElementById('keyword');
+    const results = document.getElementById('results');
+
+    function escapeHtml(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    async function search() {
+        const keyword = (keywordInput.value || '').trim();
+        if (keyword.length < 3) {
+            results.innerHTML = '<p class="text-danger small mb-0">Nhập ít nhất 3 ký tự.</p>';
+            return;
+        }
+
+        results.innerHTML = '<p class="text-muted small mb-0">Đang tìm...</p>';
+        try {
+            const res = await fetch(searchUrl + '?keyword=' + encodeURIComponent(keyword));
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                results.innerHTML = `<p class="text-danger small mb-0">${escapeHtml(err.message || 'Không tìm được.')}</p>`;
+                return;
+            }
+            const data = await res.json();
+            if (!data || data.length === 0) {
+                results.innerHTML = '<p class="text-muted small mb-0">Không có kết quả phù hợp.</p>';
+                return;
+            }
+
+            results.innerHTML = `
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Mã KH</th>
+                                <th>Họ tên</th>
+                                <th>SĐT</th>
+                                <th>CCCD</th>
+                                <th>Số trẻ</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.map(p => `
+                                <tr>
+                                    <td class="small">${escapeHtml(p.maKhachHang)}</td>
+                                    <td>${escapeHtml(p.hoTen)}</td>
+                                    <td>${escapeHtml(p.sdt)}</td>
+                                    <td>${escapeHtml(p.soCCCD)}</td>
+                                    <td>${(p.children || []).length}</td>
+                                    <td class="text-end">
+                                        <a class="btn btn-sm btn-primary" href="${editBase}?id=${encodeURIComponent(p.maKhachHang)}">Cập nhật</a>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>`;
+        } catch {
+            results.innerHTML = '<p class="text-danger small mb-0">Lỗi kết nối khi tra cứu.</p>';
+        }
+    }
+
+    document.getElementById('btnSearch').addEventListener('click', search);
+    keywordInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            search();
+        }
+    });
+
+    if ((keywordInput.value || '').trim().length >= 3) search();
+})();
+</script>
+}

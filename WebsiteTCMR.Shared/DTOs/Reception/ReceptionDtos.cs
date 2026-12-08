@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace WebsiteTCMR.Shared.DTOs.Reception;
 
 public class ReceptionAppointmentListItemDto
@@ -137,3 +139,38 @@ public class ConfirmPaymentDto
     public string PhuongThuc { get; set; } = "Tiền mặt";
     public string? MaThamChieu { get; set; }
 }
+
+/// <summary>Hồ sơ phụ huynh / người giám hộ — Lễ tân cập nhật tại quầy.</summary>
+public class ReceptionGuardianDto
+{
+    public string MaTK { get; set; } = string.Empty;
+    public string MaKhachHang { get; set; } = string.Empty;
+    public string TenDangNhap { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Vui lòng nhập họ và tên.")]
+    [StringLength(150)]
+    public string HoTen { get; set; } = string.Empty;
+
+    public DateOnly? NgaySinh { get; set; }
+    public string GioiTinh { get; set; } = "Khác";
+
+    [Required(ErrorMessage = "Vui lòng nhập số CCCD.")]
+    [StringLength(20)]
+    public string SoCCCD { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Vui lòng nhập số điện thoại 10 chữ số.")]
+    [StringLength(10)]
+    public string SDT { get; set; } = string.Empty;
+
+    [StringLength(150)]
+    public string? Email { get; set; }
+
+    [StringLength(300)]
+    public string? DiaChi { get; set; }
+
+    [Required(ErrorMessage = "Vui lòng chọn trạng thái VNeID.")]
+    public string TrangThaiVNeID { get; set; } = "Chưa xác thực";
+
+    public string TrangThaiTaiKhoan { get; set; } = string.Empty;
+}
+

@@ -23,6 +23,7 @@ builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 builder.Services.AddScoped<IReceptionAppointmentService, ReceptionAppointmentService>();
 builder.Services.AddScoped<IReceptionService, ReceptionService>();
 builder.Services.AddScoped<IBillingService, BillingService>();
+builder.Services.AddScoped<IGuardianService, GuardianService>();
 
 // --- [4] Võ Quốc Khánh (Screening, Injection, Post-Vaccination, Certificate) ---
 
