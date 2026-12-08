@@ -1,4 +1,4 @@
-﻿import { API_BASE_URL } from "./config.js";
+﻿import { API_BASE_URL, ROUTES } from "./config.js";
 
 const TOKEN_KEY = "tcmr_access_token";
 const USER_KEY = "tcmr_current_user";
@@ -26,14 +26,15 @@ export function requireParentAuth() {
     const token = getAccessToken();
     const user = getCurrentUser();
     if (!token || !user) {
-        window.location.href = "/login.html";
+        window.location.href = ROUTES.login;
         return false;
     }
     return true;
 }
 
 /**
- * Hàm gọi RESTful API tự động đính kèm JWT Bearer Token
+ * Gọi RESTful API, tự đính kèm JWT Bearer Token khi đã đăng nhập.
+ * @returns {{ status: number, ok: boolean, body: any }}
  */
 export async function apiFetch(endpoint, options = {}) {
     const token = getAccessToken();
@@ -53,7 +54,7 @@ export async function apiFetch(endpoint, options = {}) {
 
     if (response.status === 401 && token) {
         clearAuthSession();
-        window.location.href = "/login.html";
+        window.location.href = ROUTES.login;
         throw new Error("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
     }
 

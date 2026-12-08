@@ -7,32 +7,52 @@
     <title>@ViewData["Title"] - Hệ thống Tiêm chủng Nội bộ</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/WebsiteTCMR.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand fw-semibold text-primary" asp-area="" asp-controller="Home" asp-action="Index">TCMR Đà Nẵng (Nội bộ)</a>
+        <nav class="navbar navbar-expand-lg tcmr-navbar">
+            <div class="container-fluid px-3 px-lg-4">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TCMR Đà Nẵng (Nội bộ)</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="navbar-collapse collapse d-lg-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1 gap-lg-1 align-items-lg-center">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : null)"
+                               asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
                         </li>
+
                         @if (User.IsInRole(Roles.Admin))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark fw-semibold" asp-area="" asp-controller="AdminUser" asp-action="Index">Quản lý Người dùng</a>
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminUser" ? "active" : null)"
+                                   asp-area="" asp-controller="AdminUser" asp-action="Index">Quản lý Người dùng</a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole(Roles.LeTan))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "LichHen" ? "active" : null)"
+                                   asp-area="" asp-controller="LichHen" asp-action="Index">Lịch hẹn</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "TiepNhan" ? "active" : null)"
+                                   asp-area="" asp-controller="TiepNhan" asp-action="Index">Tiếp nhận</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "ThanhToan" ? "active" : null)"
+                                   asp-area="" asp-controller="ThanhToan" asp-action="Index">Thanh toán</a>
                             </li>
                         }
                     </ul>
 
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             var hoTen = User.FindFirst(CurrentUserClaims.HoTen)?.Value ?? User.Identity.Name;
@@ -42,7 +62,7 @@
                                 Xin chào, <strong>@hoTen</strong>
                                 @if (!string.IsNullOrEmpty(tenVaiTro))
                                 {
-                                    <span class="badge bg-info text-dark ms-1">@tenVaiTro</span>
+                                    <span class="badge tcmr-badge-soft ms-1">@tenVaiTro</span>
                                 }
                             </span>
                             <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
@@ -58,13 +78,14 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    <div class="container tcmr-main py-3">
+        <main role="main">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="tcmr-footer">
         <div class="container">
             &copy; 2026 - Hệ thống Quản lý Tiêm chủng Mở rộng &amp; Dịch vụ cho Trẻ em
         </div>
