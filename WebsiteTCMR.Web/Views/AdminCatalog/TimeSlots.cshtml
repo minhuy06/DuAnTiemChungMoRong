@@ -1,0 +1,7 @@
+@model IEnumerable<WebsiteTCMR.Data.Entities.TbDanhMucKhungGio>
+@{ ViewData["Title"] = "Khung giờ"; }
+<div class="d-flex justify-content-between mb-3"><h2>Danh mục khung giờ</h2><a class="btn btn-primary" asp-action="TimeSlotCreate">Thêm khung giờ</a></div>
+@if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+<table class="table table-striped"><thead><tr><th>Mã</th><th>Ca</th><th>Bắt đầu</th><th>Kết thúc</th><th>Số ca tối đa</th><th>Ngày áp dụng</th><th>Khóa đặt lịch</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+@foreach (var x in Model) { <tr><td>@x.MaKhungGio</td><td>@x.CaLam</td><td>@x.GioBatDau</td><td>@x.GioKetThuc</td><td>@x.SoCaToiDa</td><td>@x.NgayApDung</td><td>@x.KhoaDatLich</td><td>@x.TrangThai</td><td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" asp-action="TimeSlotEdit" asp-route-id="@x.MaKhungGio">Sửa</a> @if (x.TrangThai == "Hoạt động") { <form method="post" asp-action="TimeSlotDelete" asp-route-id="@x.MaKhungGio" class="d-inline"><button class="btn btn-sm btn-outline-warning" onclick="return confirm('Ngừng hoạt động khung giờ này?')">Ngừng hoạt động</button></form> }</td></tr> }
+</tbody></table>

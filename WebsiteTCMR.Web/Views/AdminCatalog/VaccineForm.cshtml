@@ -1,0 +1,14 @@
+﻿@model WebsiteTCMR.Data.Entities.TbDanhMucVacXin
+@{ ViewData["Title"] = string.IsNullOrEmpty(Model.MaVacXin) ? "Thêm vắc-xin" : "Sửa vắc-xin"; var edit = !string.IsNullOrEmpty(Model.MaVacXin); }
+<h2>@ViewData["Title"]</h2><form method="post" asp-action="@(edit ? "VaccineEdit" : "VaccineCreate")" asp-route-id="@Model.MaVacXin">
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3"><label class="form-label">Mã vắc-xin</label><input asp-for="MaVacXin" class="form-control" readonly="@(edit)" required /></div>
+<div class="mb-3"><label class="form-label">Tên vắc-xin</label><input asp-for="TenVacXin" class="form-control" required /></div>
+<div class="mb-3"><label class="form-label">Mô tả</label><textarea asp-for="MoTa" class="form-control" rows="3" required></textarea></div>
+<div class="mb-3"><label class="form-label">Nhóm chương trình</label><select asp-for="NhomChuongTrinh" class="form-select"><option>TCMR</option><option>Dịch vụ</option></select></div>
+<div class="mb-3"><label class="form-label">Nhà sản xuất</label><input asp-for="NhaSanXuat" class="form-control" required /></div>
+<div class="mb-3"><label class="form-label">Độ tuổi chỉ định</label><input asp-for="DoTuoiChiDinh" class="form-control" placeholder="Sơ sinh, 2 tháng tuổi..." required /></div>
+<div class="row"><div class="col-md-4 mb-3"><label class="form-label">Số mũi cơ bản</label><input asp-for="SoMuiCoBan" type="number" min="1" class="form-control" /></div><div class="col-md-4 mb-3"><label class="form-label">Khoảng cách tối thiểu (ngày)</label><input asp-for="KhoangCachToiThieuNgay" type="number" min="0" class="form-control" /></div><div class="col-md-4 mb-3"><label class="form-label">Đơn giá</label><input asp-for="DonGia" type="number" min="0" class="form-control" /></div></div>
+<div class="mb-3"><label class="form-label">Vị trí tiêm</label><input asp-for="ViTriTiem" class="form-control" required /></div>
+<div class="mb-3"><label class="form-label">Trạng thái</label><select asp-for="TrangThai" class="form-select"><option>Hoạt động</option><option>Ngừng hoạt động</option></select></div>
+<button class="btn btn-primary">Lưu</button> <a class="btn btn-secondary" asp-action="Vaccines">Quay lại</a></form>

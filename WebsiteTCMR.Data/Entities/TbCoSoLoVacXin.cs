@@ -24,4 +24,6 @@ public partial class TbCoSoLoVacXin
     public virtual TbLoVacXin SoLoVacXinNavigation { get; set; } = null!;
 
     public virtual ICollection<TbThucHienTiem> TbThucHienTiem { get; set; } = new List<TbThucHienTiem>();
+
+    public virtual ICollection<TbLichSuKhoVacXin> TbLichSuKhoVacXin { get; set; } = new List<TbLichSuKhoVacXin>();
 }

@@ -1,4 +1,4 @@
-﻿@using WebsiteTCMR.Shared.Constants
+@using WebsiteTCMR.Shared.Constants
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -26,9 +26,12 @@
                         </li>
                         @if (User.IsInRole(Roles.Admin))
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark fw-semibold" asp-area="" asp-controller="AdminUser" asp-action="Index">Quản lý Người dùng</a>
-                            </li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="AdminCatalog" asp-action="Index">Quản trị danh mục &amp; kho</a></li>
+                        }
+                        @if (User.IsInRole(Roles.BacSiTiem))
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="DoctorCatalog" asp-action="Index">Tra cứu vắc-xin tại cơ sở</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="DoctorCatalog" asp-action="Vaccines">Danh mục vắc-xin</a></li>
                         }
                     </ul>
 

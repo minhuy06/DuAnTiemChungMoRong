@@ -1,0 +1,8 @@
+@model IEnumerable<WebsiteTCMR.Data.Entities.TbLichSuKhoVacXin>
+@{ ViewData["Title"] = "Lịch sử nhập xuất kho"; }
+<div class="d-flex justify-content-between align-items-center mb-3"><h2>Lịch sử nhập / xuất kho</h2><a class="btn btn-secondary" asp-action="Inventory">Quay lại tồn kho</a></div>
+<p class="text-muted">Hiển thị tối đa 500 giao dịch gần nhất.</p>
+<div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Thời gian</th><th>Giao dịch</th><th>Mã tồn</th><th>Cơ sở</th><th>Số lượng</th><th>Tồn trước</th><th>Tồn sau</th><th>Lý do</th><th>Người thực hiện</th></tr></thead><tbody>
+@foreach (var x in Model) { <tr><td>@x.ThoiGian.ToString("dd/MM/yyyy HH:mm:ss")</td><td><span class="badge @(x.LoaiGiaoDich == "Nhập kho" ? "bg-success" : "bg-primary")">@x.LoaiGiaoDich</span></td><td>@x.MaLoCoSo</td><td>@x.MaLoCoSoNavigation.MaCoSoNavigation.TenCoSo</td><td>@x.SoLuong</td><td>@x.SoLuongTruoc</td><td><strong>@x.SoLuongSau</strong></td><td>@x.LyDo</td><td>@x.NguoiThucHien</td></tr> }
+@if (!Model.Any()) { <tr><td colspan="9" class="text-center text-muted">Chưa có giao dịch nhập/xuất kho.</td></tr> }
+</tbody></table></div>

@@ -1,0 +1,12 @@
+﻿@model WebsiteTCMR.Data.Entities.TbDanhMucPhongKham
+@{ ViewData["Title"] = string.IsNullOrEmpty(Model.MaPhong) ? "Thêm phòng khám" : "Sửa phòng khám"; var edit = !string.IsNullOrEmpty(Model.MaPhong); }
+<h2>@ViewData["Title"]</h2><form method="post" asp-action="@(edit ? "RoomEdit" : "RoomCreate")" asp-route-id="@Model.MaPhong">
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3"><label class="form-label">Mã phòng</label><input asp-for="MaPhong" class="form-control" readonly="@(edit)" required /></div>
+<div class="mb-3"><label class="form-label">Cơ sở y tế</label><select asp-for="MaCoSo" class="form-select" required><option value="">-- Chọn cơ sở --</option>@foreach(var f in (IEnumerable<WebsiteTCMR.Data.Entities.TbCoSoYte>)ViewBag.Facilities){<option value="@f.MaCoSo">@f.TenCoSo</option>}</select></div>
+<div class="mb-3"><label class="form-label">Tên phòng</label><input asp-for="TenPhong" class="form-control" required /></div>
+<div class="mb-3"><label class="form-label">Phân loại phòng</label><input asp-for="PhanLoaiPhong" class="form-control" required /></div>
+<div class="mb-3"><label class="form-label">Sức chứa mỗi ca</label><input asp-for="SucChuaMoiCa" type="number" min="1" class="form-control" required /></div>
+<div class="mb-3"><label class="form-label">Vị trí / tầng</label><input asp-for="ViTriTang" class="form-control" /></div>
+<div class="mb-3"><label class="form-label">Trạng thái</label><select asp-for="TrangThai" class="form-select"><option>Hoạt động</option><option>Ngừng hoạt động</option></select></div>
+<button class="btn btn-primary">Lưu</button> <a class="btn btn-secondary" asp-action="Rooms">Quay lại</a></form>
