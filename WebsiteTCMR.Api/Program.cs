@@ -5,6 +5,7 @@ using System.Text;
 using WebsiteTCMR.Api.Services;
 using WebsiteTCMR.Data.Context;
 using WebsiteTCMR.Data.Services.Auth;
+using WebsiteTCMR.Data.Services.Clinical;
 using WebsiteTCMR.Data.Services.Profile;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,6 +26,7 @@ builder.Services.AddScoped<IParentProfileService, ParentProfileService>();
 // --- [3] Phạm Duy Hưng (Child Profile, Booking, Reception, Billing) ---
 
 // --- [4] Võ Quốc Khánh (Screening, Injection, Post-Vaccination, Certificate) ---
+builder.Services.AddScoped<IImmunizationBookService, ImmunizationBookService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

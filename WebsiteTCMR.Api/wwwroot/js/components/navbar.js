@@ -7,10 +7,13 @@ export function renderNavbar() {
     const user = getCurrentUser();
     const rightHtml = user
         ? `
+            <a href="/immunization-history.html" class="btn btn-outline-success btn-sm">Sổ tiêm chủng</a>
+            <a href="/verify-certificate.html" class="btn btn-outline-secondary btn-sm">Xác thực QR</a>
             <a href="/profile.html" class="btn btn-outline-primary btn-sm">Hồ sơ: <strong>${user.hoTen}</strong></a>
             <button id="btn-logout" class="btn btn-outline-danger btn-sm">Đăng xuất</button>
           `
         : `
+            <a href="/verify-certificate.html" class="btn btn-outline-secondary btn-sm">Xác thực QR</a>
             <a href="/login.html" class="btn btn-outline-primary btn-sm">Đăng nhập</a>
             <a href="/register.html" class="btn btn-primary btn-sm">Đăng ký</a>
           `;
