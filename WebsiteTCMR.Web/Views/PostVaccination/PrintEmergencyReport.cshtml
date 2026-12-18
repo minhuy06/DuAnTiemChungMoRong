@@ -1,0 +1,89 @@
+@model WebsiteTCMR.Shared.DTOs.Clinical.EmergencyReportPrintDto
+@{
+    Layout = "_PrintLayout";
+    ViewData["Title"] = $"Biên bản xử trí phản ứng sau tiêm - {Model.MaDanhGia}";
+}
+
+<div class="print-header d-flex justify-content-between align-items-start">
+    <div>
+        <div class="fw-bold text-uppercase">@Model.TenCoSo</div>
+        <div class="small text-muted">@Model.DiaChiCoSo</div>
+        <div class="small text-muted">Phòng theo dõi: @Model.TenPhongTheoDoi</div>
+    </div>
+    <div class="text-end small">
+        <div><strong>Mã biên bản:</strong> @Model.MaDanhGia</div>
+        <div><strong>Hồ sơ theo dõi:</strong> @Model.MaHoSoTheoDoi (@Model.MaHoSoTiemChung)</div>
+        <div><strong>Trạng thái:</strong> @Model.TrangThaiHoSo</div>
+    </div>
+</div>
+
+<h4 class="text-center fw-bold text-uppercase text-danger mb-3">BIÊN BẢN XỬ TRÍ PHẢN ỨNG SAU TIÊM / CHUYỂN VIỆN</h4>
+
+<div class="row small g-2 border rounded p-3 mb-3">
+    <div class="col-md-6"><strong>Họ và tên trẻ:</strong> @Model.TenTre</div>
+    <div class="col-md-3"><strong>Ngày sinh:</strong> @Model.NgaySinhTre.ToString("dd/MM/yyyy")</div>
+    <div class="col-md-3"><strong>Giới tính:</strong> @(Model.GioiTinhTre ?? "Chưa rõ")</div>
+    <div class="col-md-6"><strong>Người giám hộ:</strong> @Model.TenPhuHuynh</div>
+    <div class="col-md-6"><strong>SĐT liên hệ:</strong> @Model.SdtPhuHuynh</div>
+</div>
+
+<h6 class="fw-bold">I. Mũi tiêm liên quan</h6>
+<table class="table table-bordered table-sm small mb-3">
+    <thead class="table-light">
+        <tr>
+            <th>Vắc-xin</th>
+            <th>Mũi</th>
+            <th>Số lô</th>
+            <th>Vị trí tiêm</th>
+            <th>Thời điểm tiêm</th>
+            <th>Bác sĩ tiêm</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var m in Model.MuiDaTiem)
+        {
+            <tr>
+                <td class="fw-semibold">@m.TenVacXin</td>
+                <td>@m.ThuTuMuiTiem</td>
+                <td>@m.SoLoVacXin</td>
+                <td>@m.ViTriTiem</td>
+                <td>@m.ThoiDiemTiem.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@m.TenBacSiTiem</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h6 class="fw-bold">II. Diễn biến lâm sàng &amp; Xử trí</h6>
+<div class="border rounded p-3 small mb-4">
+    <div class="row g-2">
+        <div class="col-md-4"><strong>Thời điểm phát hiện:</strong> @Model.ThoiDiemDanhGia.ToString("dd/MM/yyyy HH:mm")</div>
+        <div class="col-md-4"><strong>Nhiệt độ đo được:</strong> @Model.NhietDoSauTiem.ToString("0.0") °C</div>
+        <div class="col-md-4"><strong>Mức độ phản ứng:</strong> <span class="fw-bold text-danger">@(Model.MucDoPhanUng ?? "-")</span></div>
+        <div class="col-12"><strong>Dấu hiệu tại vết tiêm:</strong> @(Model.DauHieuViTriTiem ?? "Không ghi nhận")</div>
+        <div class="col-12"><strong>Triệu chứng toàn thân:</strong> @(Model.DauHieuToanThan ?? "-")</div>
+        <div class="col-12"><strong>Biện pháp cấp cứu / xử trí:</strong> @(Model.BienPhapXuTri ?? "-")</div>
+        @if (!string.IsNullOrWhiteSpace(Model.TenCoSoChuyenVien))
+        {
+            <div class="col-12 text-danger">
+                <strong>Thông tin chuyển viện:</strong> Chuyển tới @Model.TenCoSoChuyenVien lúc @Model.ThoiDiemChuyenVien?.ToString("dd/MM/yyyy HH:mm")
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.GhiChu))
+        {
+            <div class="col-12"><strong>Ghi chú:</strong> @Model.GhiChu</div>
+        }
+    </div>
+</div>
+
+<div class="row mt-4 small">
+    <div class="col-6 text-center">
+        <div><strong>Đại diện gia đình / Người giám hộ</strong></div>
+        <div class="text-muted">(Ký, ghi rõ họ tên)</div>
+    </div>
+    <div class="col-6 sign-box">
+        <div><em>Đà Nẵng, ngày @Model.ThoiDiemDanhGia.Day tháng @Model.ThoiDiemDanhGia.Month năm @Model.ThoiDiemDanhGia.Year</em></div>
+        <div><strong>Điều dưỡng / Nhân sự lập biên bản</strong></div>
+        <div class="mt-4 pt-3 fw-bold">@Model.TenDieuDuong</div>
+    </div>
+</div>

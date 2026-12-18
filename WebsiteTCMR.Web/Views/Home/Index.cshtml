@@ -11,8 +11,28 @@
     {
         var hoTen = User.FindFirst(CurrentUserClaims.HoTen)?.Value ?? User.Identity.Name;
         var tenVaiTro = User.FindFirst(CurrentUserClaims.TenVaiTro)?.Value;
-        <div class="alert alert-success d-inline-block px-4">
+        <div class="alert alert-success d-inline-block px-4 mb-3">
             Đang đăng nhập với tài khoản: <strong>@hoTen</strong> — Vai trò: <strong>@tenVaiTro</strong>
+        </div>
+        <div class="d-flex justify-content-center flex-wrap gap-2">
+            @if (User.IsInRole(Roles.BacSiSangLoc) || User.IsInRole(Roles.Admin))
+            {
+                <a asp-controller="Screening" asp-action="Index" class="btn btn-primary">Danh sách chờ khám sàng lọc</a>
+                <a asp-controller="Screening" asp-action="ChildHistory" class="btn btn-outline-primary">Tra cứu hồ sơ trẻ</a>
+            }
+            @if (User.IsInRole(Roles.BacSiTiem) || User.IsInRole(Roles.Admin))
+            {
+                <a asp-controller="Injection" asp-action="Index" class="btn btn-success">Danh sách cần tiêm</a>
+                <a asp-controller="Injection" asp-action="Inventory" class="btn btn-outline-success">Xem kho lô vắc-xin</a>
+            }
+            @if (User.IsInRole(Roles.DieuDuong) || User.IsInRole(Roles.Admin))
+            {
+                <a asp-controller="PostVaccination" asp-action="Index" class="btn btn-info text-dark">Theo dõi sau tiêm &amp; Cấp GCN</a>
+            }
+            @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.DieuDuong) || User.IsInRole(Roles.BacSiSangLoc) || User.IsInRole(Roles.BacSiTiem))
+            {
+                <a asp-controller="ClinicalReport" asp-action="Index" class="btn btn-outline-secondary">Báo cáo thống kê lâm sàng</a>
+            }
         </div>
     }
     else

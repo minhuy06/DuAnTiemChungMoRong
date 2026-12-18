@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using WebsiteTCMR.Data.Context;
 using WebsiteTCMR.Data.Services.AdminUser;
 using WebsiteTCMR.Data.Services.Auth;
+using WebsiteTCMR.Data.Services.Clinical;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +22,10 @@ builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 // --- [3] Phạm Duy Hưng (Child Profile, Booking, Reception, Billing) ---
 
 // --- [4] Võ Quốc Khánh (Screening, Injection, Post-Vaccination, Certificate) ---
+builder.Services.AddScoped<IScreeningSuggestionService, ScreeningSuggestionService>();
+builder.Services.AddScoped<IScreeningService, ScreeningService>();
+builder.Services.AddScoped<IInjectionService, InjectionService>();
+builder.Services.AddScoped<IPostVaccinationService, PostVaccinationService>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>

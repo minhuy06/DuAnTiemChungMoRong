@@ -104,9 +104,9 @@ public class AuthController : Controller
         {
             Roles.Admin => RedirectToAction("Index", "AdminUser"),
             Roles.LeTan => RedirectToAction("Index", "Home"),
-            Roles.BacSiSangLoc => RedirectToAction("Index", "Home"),
-            Roles.BacSiTiem => RedirectToAction("Index", "Home"),
-            Roles.DieuDuong => RedirectToAction("Index", "Home"),
+            Roles.BacSiSangLoc => RedirectToAction("Index", "Screening"),
+            Roles.BacSiTiem => RedirectToAction("Index", "Injection"),
+            Roles.DieuDuong => RedirectToAction("Index", "PostVaccination"),
             _ => RedirectToAction("Index", "Home")
         };
     }
