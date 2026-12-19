@@ -107,6 +107,9 @@ public class AdminUserService : IAdminUserService
         if (dto.MaVaiTro == Roles.PhuHuynh)
             return ServiceResult<string>.BadRequest("Tài khoản Phụ huynh chỉ được đăng ký qua cổng Khách hàng.");
 
+        if (!await _db.TbVaiTro.AnyAsync(r => r.MaVaiTro == dto.MaVaiTro && r.TrangThai == "Hoạt động" && r.MaVaiTro != Roles.PhuHuynh))
+            return ServiceResult<string>.BadRequest("Vai trò không tồn tại hoặc đã ngừng hoạt động.");
+
         if (dto.NgaySinh.HasValue && DateTime.Today.Year - dto.NgaySinh.Value.Year < 18)
             return ServiceResult<string>.BadRequest("Nhân sự phải từ đủ 18 tuổi trở lên.");
 
@@ -216,6 +219,9 @@ public class AdminUserService : IAdminUserService
     {
         if (dto.MaVaiTro == Roles.PhuHuynh)
             return ServiceResult<object>.BadRequest("Không thể đổi vai trò nhân sự nội bộ sang Phụ huynh.");
+
+        if (!await _db.TbVaiTro.AnyAsync(r => r.MaVaiTro == dto.MaVaiTro && r.TrangThai == "Hoạt động" && r.MaVaiTro != Roles.PhuHuynh))
+            return ServiceResult<object>.BadRequest("Vai trò không tồn tại hoặc đã ngừng hoạt động.");
 
         if (dto.NgaySinh.HasValue && DateTime.Today.Year - dto.NgaySinh.Value.Year < 18)
             return ServiceResult<object>.BadRequest("Nhân sự phải từ đủ 18 tuổi trở lên.");

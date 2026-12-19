@@ -39,11 +39,17 @@ public class AuthService : IAuthService
         if (tk.TrangThai != AccountStatuses.Active)
             return ServiceResult<AuthUserDto>.Forbidden($"Tài khoản hiện đang ở trạng thái: {tk.TrangThai}.");
 
+        if (tk.MaVaiTroNavigation.TrangThai != "Hoạt động")
+            return ServiceResult<AuthUserDto>.Forbidden("Vai trò của tài khoản đã ngừng hoạt động.");
+
         return ServiceResult<AuthUserDto>.Ok(MapToAuthUserDto(tk), "Đăng nhập thành công.");
     }
 
     public async Task<ServiceResult<object>> RegisterParentAsync(RegisterParentRequestDto dto)
     {
+        if (!await _db.TbVaiTro.AnyAsync(r => r.MaVaiTro == Roles.PhuHuynh && r.TrangThai == "Hoạt động"))
+            return ServiceResult<object>.Forbidden("Vai trò Phụ huynh hiện không hoạt động, chưa thể đăng ký tài khoản.");
+
         if (string.IsNullOrWhiteSpace(dto.TenDangNhap) || string.IsNullOrWhiteSpace(dto.MatKhau) ||
             string.IsNullOrWhiteSpace(dto.HoTen) || string.IsNullOrWhiteSpace(dto.SoCCCD) || string.IsNullOrWhiteSpace(dto.SDT))
         {
@@ -138,6 +144,9 @@ public class AuthService : IAuthService
 
         if (tk.TrangThai != AccountStatuses.Active)
             return ServiceResult<AuthUserDto>.Forbidden($"Tài khoản hiện đang ở trạng thái: {tk.TrangThai}.");
+
+        if (tk.MaVaiTroNavigation.TrangThai != "Hoạt động")
+            return ServiceResult<AuthUserDto>.Forbidden("Vai trò của tài khoản đã ngừng hoạt động.");
 
         return ServiceResult<AuthUserDto>.Ok(MapToAuthUserDto(tk));
     }
