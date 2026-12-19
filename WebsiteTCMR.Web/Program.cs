@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.Extensions.ML;
 using Microsoft.EntityFrameworkCore;
 using WebsiteTCMR.Data.Context;
 using WebsiteTCMR.Data.Services.AdminUser;
 using WebsiteTCMR.Data.Services.Auth;
 using WebsiteTCMR.Data.Services.Clinical;
 using WebsiteTCMR.Data.Services.Reception;
+using WebsiteTCMR.ML;
+using WebsiteTCMR.Web.Services.Clinical;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,7 +29,23 @@ builder.Services.AddScoped<IGuardianService, GuardianService>();
 builder.Services.AddScoped<IReceptionReportService, ReceptionReportService>();
 
 // --- [4] Võ Quốc Khánh (Screening, Injection, Post-Vaccination, Certificate) ---
-builder.Services.AddScoped<IScreeningSuggestionService, ScreeningSuggestionService>();
+var screeningModelPath = Path.Combine(AppContext.BaseDirectory, "MLModels", "screening-model.zip");
+if (File.Exists(screeningModelPath))
+{
+    builder.Services
+        .AddPredictionEnginePool<ScreeningTrainingRow, ScreeningPrediction>()
+        .FromFile(
+            modelName: "ScreeningModel",
+            filePath: screeningModelPath,
+            watchForChanges: true);
+
+    builder.Services.AddScoped<ScreeningSuggestionService>();
+    builder.Services.AddScoped<IScreeningSuggestionService, MlScreeningSuggestionService>();
+}
+else
+{
+    builder.Services.AddScoped<IScreeningSuggestionService, ScreeningSuggestionService>();
+}
 builder.Services.AddScoped<IScreeningService, ScreeningService>();
 builder.Services.AddScoped<IInjectionService, InjectionService>();
 builder.Services.AddScoped<IPostVaccinationService, PostVaccinationService>();

@@ -168,6 +168,7 @@ public class ScreeningService : IScreeningService
             history,
             psl?.NhietDo,
             psl?.Mach,
+            psl?.HuyetAp,
             psl?.NhipTho,
             psl?.CanNang,
             psl?.TinhTrangHienTai,

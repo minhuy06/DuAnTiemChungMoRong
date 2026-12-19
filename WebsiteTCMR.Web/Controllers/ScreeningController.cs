@@ -162,6 +162,7 @@ public class ScreeningController : ClinicalControllerBase
             historyResult.Response.Data!,
             request.NhietDo,
             request.Mach,
+            request.HuyetAp,
             request.NhipTho,
             request.CanNang,
             request.TinhTrangHienTai,
@@ -253,6 +254,7 @@ public class ScreeningController : ClinicalControllerBase
         public string MaHoSoTre { get; set; } = string.Empty;
         public decimal? NhietDo { get; set; }
         public int? Mach { get; set; }
+        public string? HuyetAp { get; set; }
         public int? NhipTho { get; set; }
         public decimal? CanNang { get; set; }
         public string? TinhTrangHienTai { get; set; }

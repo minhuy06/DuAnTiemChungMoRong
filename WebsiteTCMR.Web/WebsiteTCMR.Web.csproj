@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
+    <PackageReference Include="Microsoft.Extensions.ML" Version="6.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
   </ItemGroup>
 
@@ -15,6 +16,13 @@
     <ProjectReference Include="..\WebsiteTCMR.Shared\WebsiteTCMR.Shared.csproj" />
     <ProjectReference Include="..\WebsiteTCMR.Data\WebsiteTCMR.Data.csproj" />
     <ProjectReference Include="..\WebsiteTCMR.ML\WebsiteTCMR.ML.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('..\WebsiteTCMR.ML\Models\screening-model.zip')">
+    <Content Include="..\WebsiteTCMR.ML\Models\screening-model.zip"
+             Link="MLModels\screening-model.zip"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
