@@ -1,0 +1,8 @@
+@model List<WebsiteTCMR.Web.Models.RoleEditViewModel>
+@{ ViewData["Title"] = "Quản lý vai trò"; }
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h4 class="fw-bold text-primary mb-0">Quản lý vai trò</h4><small class="text-muted">Vai trò và quyền truy cập theo phân hệ.</small></div><a asp-controller="AdminUser" asp-action="Index" class="btn btn-outline-secondary btn-sm">Quản lý tài khoản</a></div>
+@if (TempData["SuccessMessage"] != null) { <div class="alert alert-success py-2">@TempData["SuccessMessage"]</div> }
+@if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger py-2">@TempData["ErrorMessage"]</div> }
+<div class="card shadow-sm border-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Mã vai trò</th><th>Tên</th><th>Mô tả</th><th>Tài khoản</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+@foreach (var role in Model) { <tr><td><code>@role.MaVaiTro</code></td><td class="fw-semibold">@role.TenVaiTro</td><td>@role.MoTa</td><td>@role.SoTaiKhoan</td><td>@role.TrangThai</td><td class="text-end text-nowrap"><a asp-action="Edit" asp-controller="AdminRole" asp-route-id="@role.MaVaiTro" class="btn btn-outline-primary btn-sm">Sửa</a> <form asp-action="ToggleStatus" asp-controller="AdminRole" method="post" class="d-inline"><input type="hidden" name="id" value="@role.MaVaiTro" /><button class="btn btn-outline-warning btn-sm" type="submit" disabled="@(role.MaVaiTro == WebsiteTCMR.Shared.Constants.Roles.Admin)">@(role.TrangThai == "Hoạt động" ? "Ngừng" : "Kích hoạt")</button></form></td></tr> }
+</tbody></table></div></div>
