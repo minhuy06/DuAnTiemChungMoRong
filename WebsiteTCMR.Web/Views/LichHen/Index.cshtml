@@ -1,0 +1,176 @@
+@model List<WebsiteTCMR.Shared.DTOs.Reception.ReceptionAppointmentListItemDto>
+@using WebsiteTCMR.Web.Models
+@{
+    ViewData["Title"] = "Lịch hẹn";
+    var pager = (PagerViewModel)ViewBag.Pager;
+}
+
+<div class="tcmr-page-header">
+    <div>
+        <h4>Lịch hẹn</h4>
+        <p class="tcmr-subtitle">Quản lý lịch hẹn tại quầy — tạo mới, xác nhận hoặc hủy</p>
+    </div>
+    <div class="tcmr-page-actions">
+        <a asp-action="Create" class="btn btn-primary fw-semibold">Tạo lịch hẹn</a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success py-2 small">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger py-2 small">@TempData["ErrorMessage"]</div>
+}
+
+<form method="get" class="tcmr-card tcmr-filter p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Ngày hẹn</label>
+            <input type="date" name="ngayHen" value="@ViewBag.NgayHen" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Trạng thái</label>
+            <select name="trangThai" class="form-select form-select-sm">
+                <option value="">-- Tất cả --</option>
+                @foreach (var st in new[] { "Đã đặt", "Đã xác nhận", "Đã tiếp nhận", "Đã hủy", "Vắng mặt" })
+                {
+                    if ((string?)ViewBag.TrangThai == st)
+                    {
+                        <option value="@st" selected>@st</option>
+                    }
+                    else
+                    {
+                        <option value="@st">@st</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Từ khóa</label>
+            <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control form-control-sm" placeholder="Tên trẻ, phụ huynh, SĐT, CCCD..." />
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Lọc</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Xóa</a>
+        </div>
+    </div>
+</form>
+
+<div class="tcmr-section-head">
+    <h5>Danh sách lịch hẹn <span class="tcmr-count">@pager.TotalItems</span></h5>
+</div>
+
+<div class="tcmr-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 tcmr-table">
+            <thead>
+                <tr>
+                    <th>Trẻ / Phụ huynh</th>
+                    <th>Vắc-xin</th>
+                    <th>Ngày / Giờ</th>
+                    <th>Cơ sở / Phòng</th>
+                    <th>Kênh</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="7">
+                        <div class="tcmr-empty border-0 shadow-none py-5">
+                            <div class="tcmr-empty-title">Không có lịch hẹn</div>
+                            <p class="mb-0 small">Thử đổi bộ lọc hoặc tạo lịch mới tại quầy.</p>
+                        </div>
+                    </td>
+                </tr>
+            }
+            else
+            {
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@item.TenTre</div>
+                            <div class="small text-muted">@item.TenPhuHuynh · @item.SdtPhuHuynh</div>
+                        </td>
+                        <td>@item.TenVacXin</td>
+                        <td>
+                            <div>@item.NgayHen.ToString("dd/MM/yyyy")</div>
+                            <div class="small text-muted">@item.TenKhungGio</div>
+                        </td>
+                        <td>
+                            <div>@item.TenCoSo</div>
+                            <div class="small text-muted">@item.TenPhong</div>
+                        </td>
+                        <td><span class="small">@item.KenhDat</span></td>
+                        <td><partial name="_StatusBadge" model="item.TrangThai" /></td>
+                        <td class="text-end text-nowrap">
+                            @if (item.CoTheSua)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.MaLichHen" class="btn btn-outline-primary btn-sm">Sửa</a>
+                            }
+                            @if (item.CoTheXacNhan)
+                            {
+                                <form asp-action="Confirm" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.MaLichHen" />
+                                    <input type="hidden" name="ngayHen" value="@(ViewBag.NgayHen ?? "")" />
+                                    <button type="submit" class="btn btn-primary btn-sm">Xác nhận</button>
+                                </form>
+                            }
+                            @if (item.CoTheHuy)
+                            {
+                                <button type="button" class="btn btn-outline-danger btn-sm"
+                                        data-bs-toggle="modal" data-bs-target="#cancelModal"
+                                        data-id="@item.MaLichHen" data-name="@item.TenTre">Hủy</button>
+                            }
+                            @if (!item.CoTheSua && !item.CoTheXacNhan && !item.CoTheHuy)
+                            {
+                                <span class="text-muted small">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pager" model="pager" />
+</div>
+
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="Cancel" method="post" class="modal-content border-0 shadow">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="cancel-id" />
+            <input type="hidden" name="ngayHen" value="@ViewBag.NgayHen" />
+            <div class="modal-header">
+                <h5 class="modal-title">Hủy lịch hẹn</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted" id="cancel-label"></p>
+                <label class="form-label fw-semibold">Lý do hủy</label>
+                <textarea name="lyDoHuy" class="form-control" rows="3" required maxlength="500"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="submit" class="btn btn-danger">Xác nhận hủy</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('cancelModal')?.addEventListener('show.bs.modal', function (e) {
+        const btn = e.relatedTarget;
+        document.getElementById('cancel-id').value = btn.getAttribute('data-id');
+        document.getElementById('cancel-label').textContent = 'Trẻ: ' + (btn.getAttribute('data-name') || '');
+    });
+</script>
+}

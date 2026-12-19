@@ -1,0 +1,175 @@
+@model WebsiteTCMR.Shared.DTOs.Reception.AppointmentStatsReportDto
+@{
+    ViewData["Title"] = "Thống kê lịch hẹn theo ca";
+}
+
+<div class="tcmr-page-header">
+    <div>
+        <h4>Thống kê lịch hẹn theo ca</h4>
+        <p class="tcmr-subtitle">Từ @Model.TuNgay.ToString("dd/MM/yyyy") đến @Model.DenNgay.ToString("dd/MM/yyyy")</p>
+    </div>
+    <div class="tcmr-page-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Quay lại</a>
+        <button type="button" class="btn btn-outline-primary btn-sm" onclick="window.print()">In / PDF</button>
+    </div>
+</div>
+
+@if (ViewBag.RangeWarning != null)
+{
+    <div class="alert alert-warning py-2 small no-print">@ViewBag.RangeWarning</div>
+}
+
+<form method="get" class="tcmr-card tcmr-filter p-3 mb-3 no-print">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Từ ngày</label>
+            <input type="date" name="tuNgay" value="@ViewBag.TuNgay" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Đến ngày</label>
+            <input type="date" name="denNgay" value="@ViewBag.DenNgay" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Xem báo cáo</button>
+            <a asp-action="LichHen" class="btn btn-outline-secondary btn-sm">Mặc định</a>
+        </div>
+    </div>
+    <div class="form-text small mt-2">Khoảng lọc tối đa 1 năm. Nên chọn gần ngày hiện tại nếu vừa có lịch hẹn.</div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3">
+        <div class="tcmr-kpi">
+            <div class="tcmr-kpi-label">Tổng lịch hẹn</div>
+            <div class="tcmr-kpi-value">@Model.TongLich</div>
+            <div class="tcmr-kpi-note">Đặt @Model.SoDaDat · XN @Model.SoDaXacNhan</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="tcmr-kpi">
+            <div class="tcmr-kpi-label">Tỷ lệ đến khám</div>
+            <div class="tcmr-kpi-value">@Model.TyLeDenKham.ToString("0.#")%</div>
+            <div class="tcmr-kpi-note">Tiếp nhận @Model.SoDaTiepNhan</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="tcmr-kpi @(Model.TyLeHuy >= 20 ? "tcmr-kpi-warn" : null)">
+            <div class="tcmr-kpi-label">Tỷ lệ hủy</div>
+            <div class="tcmr-kpi-value">@Model.TyLeHuy.ToString("0.#")%</div>
+            <div class="tcmr-kpi-note">Hủy @Model.SoDaHuy</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="tcmr-kpi">
+            <div class="tcmr-kpi-label">Tỷ lệ vắng mặt</div>
+            <div class="tcmr-kpi-value">@Model.TyLeVangMat.ToString("0.#")%</div>
+            <div class="tcmr-kpi-note">Vắng @Model.SoVangMat</div>
+        </div>
+    </div>
+</div>
+
+<div class="tcmr-section-head">
+    <h5>Theo kênh đặt</h5>
+</div>
+<div class="tcmr-card overflow-hidden mb-3">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 tcmr-table">
+            <thead>
+                <tr>
+                    <th>Kênh</th>
+                    <th class="text-end">Tổng</th>
+                    <th class="text-end">Đến khám</th>
+                    <th class="text-end">Hủy</th>
+                    <th class="text-end">% Đến</th>
+                    <th class="text-end">% Hủy</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.TheoKenh.Count == 0)
+            {
+                <tr><td colspan="6" class="text-center text-muted py-4">Không có dữ liệu.</td></tr>
+            }
+            else
+            {
+                foreach (var k in Model.TheoKenh)
+                {
+                    <tr>
+                        <td class="fw-semibold">@k.KenhDat</td>
+                        <td class="text-end">@k.TongLich</td>
+                        <td class="text-end">@k.SoDaTiepNhan</td>
+                        <td class="text-end">@k.SoDaHuy</td>
+                        <td class="text-end">
+                            <div class="tcmr-rate">
+                                <div class="tcmr-rate-bar"><span style="width:@k.TyLeDenKham.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></span></div>
+                                <strong>@k.TyLeDenKham.ToString("0.#")%</strong>
+                            </div>
+                        </td>
+                        <td class="text-end">@k.TyLeHuy.ToString("0.#")%</td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="tcmr-section-head">
+    <h5>Theo ca / khung giờ <span class="tcmr-count">@Model.TheoCa.Count</span></h5>
+</div>
+<div class="tcmr-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 tcmr-table">
+            <thead>
+                <tr>
+                    <th>Ca / Khung giờ</th>
+                    <th class="text-end">Tổng</th>
+                    <th class="text-end">Đặt</th>
+                    <th class="text-end">XN</th>
+                    <th class="text-end">Tiếp nhận</th>
+                    <th class="text-end">Hủy</th>
+                    <th class="text-end">Vắng</th>
+                    <th class="text-end">% Đến khám</th>
+                    <th class="text-end">% Hủy</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.TheoCa.Count == 0)
+            {
+                <tr>
+                    <td colspan="9">
+                        <div class="tcmr-empty border-0 shadow-none py-4">
+                            <div class="tcmr-empty-title">Không có lịch hẹn trong khoảng ngày</div>
+                            <p class="mb-0 small">Thử mở rộng khoảng lọc để xem thống kê theo ca.</p>
+                        </div>
+                    </td>
+                </tr>
+            }
+            else
+            {
+                foreach (var s in Model.TheoCa)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@s.TenKhungGio</div>
+                            <div class="small text-muted">@s.CaLam</div>
+                        </td>
+                        <td class="text-end">@s.TongLich</td>
+                        <td class="text-end">@s.SoDaDat</td>
+                        <td class="text-end">@s.SoDaXacNhan</td>
+                        <td class="text-end fw-semibold">@s.SoDaTiepNhan</td>
+                        <td class="text-end">@s.SoDaHuy</td>
+                        <td class="text-end">@s.SoVangMat</td>
+                        <td class="text-end">
+                            <div class="tcmr-rate">
+                                <div class="tcmr-rate-bar"><span style="width:@s.TyLeDenKham.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></span></div>
+                                <strong>@s.TyLeDenKham.ToString("0.#")%</strong>
+                            </div>
+                        </td>
+                        <td class="text-end @(s.TyLeHuy >= 20 ? "text-danger fw-semibold" : null)">@s.TyLeHuy.ToString("0.#")%</td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

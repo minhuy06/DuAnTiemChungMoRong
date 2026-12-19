@@ -1,11 +1,115 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8" />
-    <title>Trang chủ</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tiêm chủng Đà Nẵng</title>
+    <link rel="stylesheet" href="/css/public.css">
 </head>
 <body>
-    <h1>Frontend đã kết nối thành công với WebsiteTCMR.Api</h1>
-    <script type="module" src="/js/config.js"></script>
+
+    <header class="topbar">
+        <div class="wrap nav">
+            <a class="brand" href="/">TCMR ĐÀ NẴNG</a>
+
+            <nav>
+                <a href="#vaccines">Tra cứu vắc-xin</a>
+                <a href="#facilities">Cơ sở tiêm chủng</a>
+                <a href="#time-slots">Khung giờ</a>
+                <a href="#guides">Cẩm nang y tế</a>
+                <a href="/appointments.html">Lịch hẹn</a>
+                <a href="/children.html">Hồ sơ trẻ</a>
+                <a href="/immunization-history.html">Sổ tiêm</a>
+                <a href="/verify-certificate.html">Xác thực QR</a>
+
+                <div class="nav-auth" id="navAuth"></div>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="wrap">
+            <span class="eyebrow">HỆ THỐNG TIÊM CHỦNG MỞ RỘNG</span>
+            <h1>Chủ động bảo vệ sức khỏe<br>cho trẻ em</h1>
+            <p>Tra cứu thông tin vắc-xin, cơ sở tiêm chủng và kiến thức cần biết trước – trong – sau tiêm.</p>
+            <a class="button" href="#vaccines">Tra cứu vắc-xin</a>
+        </div>
+    </section>
+
+    <main class="wrap">
+
+        <section id="vaccines" class="section">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">DANH MỤC</span>
+                    <h2>Tra cứu vắc-xin</h2>
+                </div>
+                <p>Tra cứu theo tên, độ tuổi, chương trình và mức giá.</p>
+            </div>
+
+            <div class="filters">
+                <input id="keyword" placeholder="Nhập tên vắc-xin hoặc nhà sản xuất">
+                <input id="age" placeholder="Độ tuổi (ví dụ: 2 tháng)">
+                <select id="group">
+                    <option value="">Tất cả chương trình</option>
+                    <option>TCMR</option>
+                    <option>Dịch vụ</option>
+                </select>
+                <input id="minPrice" type="number" min="0" placeholder="Giá từ">
+                <input id="maxPrice" type="number" min="0" placeholder="Giá đến">
+                <button id="searchVaccines" class="button">Tìm kiếm</button>
+            </div>
+
+            <div id="vaccineResults" class="cards">
+                <p class="muted">Đang tải dữ liệu...</p>
+            </div>
+        </section>
+
+        <section id="facilities" class="section">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">MẠNG LƯỚI Y TẾ</span>
+                    <h2>Cơ sở tiêm chủng</h2>
+                </div>
+            </div>
+            <div id="facilityResults" class="cards"></div>
+        </section>
+
+        <section id="time-slots" class="section">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">LỊCH HOẠT ĐỘNG</span>
+                    <h2>Khung giờ tiếp nhận</h2>
+                </div>
+                <p>Khung giờ đang được cơ sở cấu hình.</p>
+            </div>
+            <div id="timeSlotResults" class="cards"></div>
+        </section>
+
+        <section id="guides" class="section">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">KIẾN THỨC SỨC KHỎE</span>
+                    <h2>Cẩm nang y tế</h2>
+                </div>
+            </div>
+            <div id="guideResults" class="cards"></div>
+            <p class="note">
+                Nội dung cẩm nang đang là dữ liệu mẫu. Vui lòng tham khảo tư vấn
+                của nhân viên y tế; nội dung này không thay thế hướng dẫn chuyên môn.
+            </p>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="wrap">
+            © 2026 Hệ thống Quản lý Tiêm chủng Mở rộng & Dịch vụ cho Trẻ em – Đà Nẵng
+        </div>
+    </footer>
+
+    <script type="module" src="/js/public.js"></script>
+
 </body>
 </html>

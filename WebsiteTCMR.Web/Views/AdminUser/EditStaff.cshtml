@@ -1,0 +1,156 @@
+@model WebsiteTCMR.Shared.DTOs.AdminUser.UpdateStaffUserDto
+@using WebsiteTCMR.Shared.Constants
+@{
+    ViewData["Title"] = "Cập nhật Nhân sự & Phân quyền";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success py-2 small">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger py-2 small">@TempData["ErrorMessage"]</div>
+}
+
+<div class="row g-4">
+    <!-- Cột trái: Hồ sơ nhân sự & Phân quyền -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 p-4">
+            <h5 class="fw-bold text-primary mb-3">Hồ sơ Nhân sự Y tế &amp; Phân quyền Hệ thống</h5>
+
+            <form asp-action="EditStaff" method="post" class="row g-3">
+                <input type="hidden" asp-for="MaTK" />
+                <input type="hidden" asp-for="MaNhanSu" />
+                <input type="hidden" asp-for="TenDangNhap" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                <div class="col-md-4">
+                    <label class="form-label small text-muted">Mã tài khoản</label>
+                    <input value="@Model.MaTK" class="form-control bg-light" readonly />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-muted">Mã nhân sự</label>
+                    <input value="@(Model.MaNhanSu ?? "Sẽ tự sinh khi lưu")" class="form-control bg-light" readonly />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-muted">Tên đăng nhập</label>
+                    <input value="@Model.TenDangNhap" class="form-control bg-light" readonly />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Phân quyền Vai trò <span class="text-danger">*</span></label>
+                    <select asp-for="MaVaiTro" asp-items="ViewBag.StaffRoles" class="form-select"></select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Trạng thái tài khoản <span class="text-danger">*</span></label>
+                    <select asp-for="TrangThai" class="form-select">
+                        <option value="@AccountStatuses.Active">@AccountStatuses.Active</option>
+                        <option value="@AccountStatuses.Locked">@AccountStatuses.Locked</option>
+                        <option value="@AccountStatuses.Inactive">@AccountStatuses.Inactive</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                    <input asp-for="HoTen" class="form-control" />
+                    <span asp-validation-for="HoTen" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Ngày sinh</label>
+                    <input asp-for="NgaySinh" type="date" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Giới tính</label>
+                    <select asp-for="GioiTinh" class="form-select">
+                        <option value="Nam">Nam</option>
+                        <option value="Nữ">Nữ</option>
+                        <option value="Khác">Khác</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+                    <input asp-for="SDT" class="form-control" maxlength="10" />
+                    <span asp-validation-for="SDT" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Email công vụ</label>
+                    <input asp-for="Email" type="email" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Học hàm / Học vị</label>
+                    <input asp-for="HocHamChucDanh" class="form-control" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Chức danh chuyên môn <span class="text-danger">*</span></label>
+                    <input asp-for="ChucDanhChuyenMon" class="form-control" />
+                    <span asp-validation-for="ChucDanhChuyenMon" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Chuyên khoa / Chuyên môn</label>
+                    <input asp-for="ChuyenMon" class="form-control" />
+                </div>
+
+                <div class="col-md-12">
+                    <label class="form-label fw-semibold">Phòng khám / Phòng tiêm phụ trách</label>
+                    <select asp-for="MaPhongPhuTrach" asp-items="ViewBag.Rooms" class="form-select">
+                        <option value="">-- Không cố định phòng (Admin / Lễ tân hành chính) --</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Số CCHN</label>
+                    <input asp-for="SoCCHN" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Số GCN An toàn tiêm chủng</label>
+                    <input asp-for="SoGCNATT" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Hạn GCN An toàn tiêm chủng</label>
+                    <input asp-for="HanGCNATT" type="date" class="form-control" />
+                </div>
+
+                <div class="col-md-12">
+                    <div class="form-check">
+                        <input asp-for="ChuKySo" class="form-check-input" />
+                        <label asp-for="ChuKySo" class="form-check-label fw-semibold">Có thẩm quyền Chữ ký số điện tử</label>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <label class="form-label fw-semibold">Ghi chú</label>
+                    <input asp-for="GhiChu" class="form-control" />
+                </div>
+
+                <div class="col-12 d-flex gap-2 pt-2">
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold">Lưu cập nhật &amp; Phân quyền</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cột phải: Cấp lại mật khẩu -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 p-4">
+            <h5 class="fw-bold text-danger mb-2">Đặt lại mật khẩu</h5>
+            <p class="text-muted small mb-3">Dùng khi nhân sự quên mật khẩu đăng nhập cổng nội bộ.</p>
+            <form asp-action="ResetPassword" method="post">
+                <input type="hidden" name="maTk" value="@Model.MaTK" />
+                <input type="hidden" name="returnAction" value="EditStaff" />
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Mật khẩu mới <span class="text-danger">*</span></label>
+                    <input type="password" name="matKhauMoi" class="form-control" minlength="6" placeholder="Tối thiểu 6 ký tự" required />
+                </div>
+                <button type="submit" class="btn btn-outline-danger w-100 fw-semibold">Cấp lại mật khẩu</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,15 @@
+@model WebsiteTCMR.Data.Entities.TbDanhMucKhungGio
+@{ var edit = !string.IsNullOrWhiteSpace(Model.MaKhungGio); ViewData["Title"] = edit ? "Sửa khung giờ" : "Thêm khung giờ"; }
+<h2>@ViewData["Title"]</h2>
+<form method="post" asp-action="@(edit ? "TimeSlotEdit" : "TimeSlotCreate")" asp-route-id="@Model.MaKhungGio">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="MaKhungGio" class="form-label">Mã khung giờ</label><input asp-for="MaKhungGio" class="form-control" readonly="@(edit)" required /></div>
+    <div class="mb-3"><label asp-for="CaLam" class="form-label">Ca làm</label><input asp-for="CaLam" class="form-control" placeholder="Sáng / Chiều" required /></div>
+    <div class="mb-3"><label asp-for="GioBatDau" class="form-label">Giờ bắt đầu</label><input asp-for="GioBatDau" type="time" class="form-control" required /></div>
+    <div class="mb-3"><label asp-for="GioKetThuc" class="form-label">Giờ kết thúc</label><input asp-for="GioKetThuc" type="time" class="form-control" required /></div>
+    <div class="mb-3"><label asp-for="SoCaToiDa" class="form-label">Số ca tối đa</label><input asp-for="SoCaToiDa" type="number" min="1" class="form-control" required /></div>
+    <div class="mb-3"><label asp-for="NgayApDung" class="form-label">Ngày áp dụng</label><input asp-for="NgayApDung" class="form-control" placeholder="Thứ 2 - Thứ 7" required /></div>
+    <div class="mb-3"><label asp-for="KhoaDatLich" class="form-label">Số ngày khóa đặt lịch</label><input asp-for="KhoaDatLich" type="number" min="0" class="form-control" /></div>
+    <div class="mb-3"><label asp-for="TrangThai" class="form-label">Trạng thái</label><select asp-for="TrangThai" class="form-select"><option>Hoạt động</option><option>Ngừng hoạt động</option></select></div>
+    <button class="btn btn-primary">Lưu</button> <a class="btn btn-secondary" asp-action="TimeSlots">Quay lại</a>
+</form>

@@ -1,0 +1,97 @@
+@model WebsiteTCMR.Shared.DTOs.Clinical.CertificatePrintDto
+@{
+    Layout = "_PrintLayout";
+    ViewData["Title"] = $"Giấy chứng nhận tiêm chủng - {Model.SoGcn}";
+}
+
+<div class="print-header d-flex justify-content-between align-items-start gap-3">
+    <div>
+        <div class="fw-bold text-uppercase">@Model.TenCoSo</div>
+        <div class="small text-muted">@Model.DiaChiCoSo</div>
+        <div class="small mt-1">
+            <strong>Số GCN:</strong> <span class="text-primary fw-bold">@Model.SoGcn</span>
+            <span class="ms-2"><strong>Phiên bản:</strong> v@Model.PhienBan</span>
+            <span class="ms-2"><strong>Lần in:</strong> @Model.SoLanIn</span>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.SoGcnThayThe))
+        {
+            <div class="small text-muted">Thay thế cho giấy cũ: @Model.SoGcnThayThe</div>
+        }
+    </div>
+    <div class="text-center">
+        @if (!string.IsNullOrWhiteSpace(Model.QrDataUri))
+        {
+            <img src="@Model.QrDataUri" alt="QR Chứng nhận @Model.QrDinhDanh" style="width: 96px; height: 96px;" />
+        }
+        <div class="small text-muted" style="font-size: 0.7rem;">@Model.QrDinhDanh</div>
+    </div>
+</div>
+
+<h4 class="text-center fw-bold text-uppercase mb-1">GIẤY XÁC NHẬN ĐÃ TIÊM CHỦNG</h4>
+<p class="text-center small text-muted mb-3">
+    (Xác nhận sự kiện đã thực hiện mũi tiêm và hoàn tất theo dõi sau tiêm tại cơ sở)
+</p>
+
+<h6 class="fw-bold">I. Thông tin người được tiêm &amp; Giám hộ</h6>
+<div class="row small g-2 border rounded p-3 mb-3">
+    <div class="col-md-6"><strong>Họ và tên trẻ:</strong> @Model.TenTre</div>
+    <div class="col-md-3"><strong>Ngày sinh:</strong> @Model.NgaySinhTre.ToString("dd/MM/yyyy")</div>
+    <div class="col-md-3"><strong>Giới tính:</strong> @(Model.GioiTinhTre ?? "Chưa rõ")</div>
+    <div class="col-md-6"><strong>Mã định danh:</strong> @(Model.MaDinhDanhTre ?? "Chưa cập nhật")</div>
+    <div class="col-md-6"><strong>Người giám hộ:</strong> @Model.TenPhuHuynh (@Model.SdtPhuHuynh)</div>
+    <div class="col-12"><strong>Địa chỉ:</strong> @(Model.DiaChi ?? "Chưa cập nhật")</div>
+</div>
+
+<h6 class="fw-bold">II. Chi tiết mũi tiêm đã thực hiện</h6>
+<table class="table table-bordered table-sm small mb-3">
+    <tbody>
+        <tr>
+            <th style="width: 28%;" class="table-light">Tên vắc-xin</th>
+            <td class="fw-bold">@Model.TenVacXin (Mũi thứ @Model.ThuTuMuiTiem)</td>
+            <th style="width: 22%;" class="table-light">Số lô vắc-xin</th>
+            <td class="fw-semibold">@Model.SoLoVacXin</td>
+        </tr>
+        <tr>
+            <th class="table-light">Liều lượng / Đường tiêm</th>
+            <td>@Model.LieuLuong @Model.DonVi — @Model.DuongTiem</td>
+            <th class="table-light">Vị trí tiêm</th>
+            <td>@Model.ViTriTiem</td>
+        </tr>
+        <tr>
+            <th class="table-light">Thời điểm tiêm</th>
+            <td>@Model.ThoiDiemTiem.ToString("dd/MM/yyyy HH:mm")</td>
+            <th class="table-light">Theo dõi sau tiêm</th>
+            <td>@Model.TrangThaiTheoDoi</td>
+        </tr>
+        <tr>
+            <th class="table-light">Bác sĩ khám sàng lọc</th>
+            <td>@Model.TenBacSiKham</td>
+            <th class="table-light">Bác sĩ thực hiện tiêm</th>
+            <td>@Model.TenBacSiTiem</td>
+        </tr>
+    </tbody>
+</table>
+
+@if (!string.IsNullOrWhiteSpace(Model.VacXinHenTiem) || Model.NgayHenTiep.HasValue)
+{
+    <div class="border rounded p-2 px-3 small bg-light mb-3">
+        <strong>Lịch hẹn mũi tiếp theo (tham khảo):</strong>
+        @(Model.VacXinHenTiem ?? "Theo lịch tiêm chủng")
+        @if (Model.NgayHenTiep.HasValue)
+        {
+            <span> — Dự kiến ngày <strong>@Model.NgayHenTiep.Value.ToString("dd/MM/yyyy")</strong></span>
+        }
+    </div>
+}
+
+<div class="row mt-4 small">
+    <div class="col-6 sign-box">
+        <div><strong>Điều dưỡng theo dõi &amp; cấp giấy</strong></div>
+        <div class="mt-4 pt-3 fw-bold">@Model.TenDieuDuongIn</div>
+    </div>
+    <div class="col-6 sign-box">
+        <div><em>Ngày cấp: @Model.NgayCap.ToString("dd/MM/yyyy HH:mm")</em></div>
+        <div><strong>Bác sĩ ký xác nhận</strong></div>
+        <div class="mt-4 pt-3 fw-bold">@Model.TenBacSiKySo</div>
+    </div>
+</div>

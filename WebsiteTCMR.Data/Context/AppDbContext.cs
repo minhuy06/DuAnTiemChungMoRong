@@ -44,6 +44,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<TbLoVacXin> TbLoVacXin { get; set; }
 
+    public virtual DbSet<TbLichSuKhoVacXin> TbLichSuKhoVacXin { get; set; }
+
     public virtual DbSet<TbNhanSuYte> TbNhanSuYte { get; set; }
 
     public virtual DbSet<TbPhieuSangLoc> TbPhieuSangLoc { get; set; }
@@ -428,17 +430,25 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.MaKhachHang)
                 .HasMaxLength(30)
                 .IsUnicode(false);
+            entity.Property(e => e.MaNhanSuXacMinh)
+                .HasMaxLength(30)
+                .IsUnicode(false);
             entity.Property(e => e.NgayTao).HasDefaultValueSql("(sysdatetime())", "DF_tbHoSoTre_NgayTao");
             entity.Property(e => e.QuanHeVoiTre).HasMaxLength(50);
             entity.Property(e => e.TienSuDiUng).HasMaxLength(500);
             entity.Property(e => e.TrangThai)
                 .HasMaxLength(30)
-                .HasDefaultValue("Đã xác minh", "DF_tbHoSoTre_TrangThai");
+                .HasDefaultValue("Chưa xác minh", "DF_tbHoSoTre_TrangThai");
 
             entity.HasOne(d => d.MaKhachHangNavigation).WithMany(p => p.TbHoSoTre)
                 .HasForeignKey(d => d.MaKhachHang)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_tbHoSoTre_tbKhachHangPhuHuynh");
+
+            entity.HasOne(d => d.MaNhanSuXacMinhNavigation).WithMany(p => p.TbHoSoTreXacMinh)
+                .HasForeignKey(d => d.MaNhanSuXacMinh)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_tbHoSoTre_tbNhanSuYTe_XacMinh");
         });
 
         modelBuilder.Entity<TbHoaDonThanhToan>(entity =>
@@ -567,6 +577,22 @@ public partial class AppDbContext : DbContext
                 .HasForeignKey(d => d.MaVacXin)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_tbLichHen_tbDanhMucVacXin");
+        });
+
+        modelBuilder.Entity<TbLichSuKhoVacXin>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.ToTable("tbLichSuKhoVacXin");
+            entity.Property(e => e.MaLoCoSo).HasMaxLength(30).IsUnicode(false).IsRequired();
+            entity.Property(e => e.LoaiGiaoDich).HasMaxLength(20).IsRequired();
+            entity.Property(e => e.LyDo).HasMaxLength(500);
+            entity.Property(e => e.NguoiThucHien).HasMaxLength(150);
+            entity.Property(e => e.ThoiGian).HasDefaultValueSql("(sysdatetime())");
+            entity.HasOne(e => e.MaLoCoSoNavigation)
+                .WithMany(e => e.TbLichSuKhoVacXin)
+                .HasForeignKey(e => e.MaLoCoSo)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_tbLichSuKho_tbCoSoLoVacXin");
         });
 
         modelBuilder.Entity<TbLoVacXin>(entity =>

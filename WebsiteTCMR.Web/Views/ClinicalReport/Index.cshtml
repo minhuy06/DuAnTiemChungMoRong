@@ -1,0 +1,181 @@
+@model WebsiteTCMR.Shared.DTOs.Clinical.ClinicalReportDto
+@using WebsiteTCMR.Shared.DTOs.Clinical
+@{
+    ViewData["Title"] = "Báo cáo Thống kê Kết quả Tiêm chủng & Phản ứng sau tiêm";
+    var facilities = ViewBag.Facilities as List<FacilityOptionDto> ?? [];
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h4 class="fw-bold text-primary mb-0">Báo cáo Thống kê Lâm sàng &amp; Phản ứng sau tiêm</h4>
+        <small class="text-muted">Tổng hợp kết quả khám sàng lọc, thực hiện tiêm, theo dõi 30 phút, phản ứng sau tiêm và giấy chứng nhận</small>
+    </div>
+    <button type="button" class="btn btn-outline-primary btn-sm no-print" onclick="window.print()">In báo cáo</button>
+</div>
+
+<form method="get" class="card shadow-sm border-0 p-3 mb-3 no-print">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Từ ngày</label>
+            <input type="date" name="tuNgay" value="@Model.TuNgay.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Đến ngày</label>
+            <input type="date" name="denNgay" value="@Model.DenNgay.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Cơ sở y tế</label>
+            <select name="maCoSo" class="form-select form-select-sm">
+                <option value="ALL">-- Toàn hệ thống --</option>
+                @foreach (var f in facilities)
+                {
+                    <option value="@f.MaCoSo" selected="@(Model.MaCoSo == f.MaCoSo)">@f.TenCoSo</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Thống kê</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Mặc định</a>
+        </div>
+    </div>
+</form>
+
+<!-- Thẻ tổng quan -->
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="small text-muted">Lượt khám sàng lọc</div>
+            <div class="fs-4 fw-bold text-primary">@Model.TongLuotSangLoc</div>
+            <small class="text-muted">Đủ ĐK: @Model.SoCaDuDieuKien • Hoãn: @Model.SoCaHoanTiem • CCĐ: @Model.SoCaChongChiDinh</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="small text-muted">Tổng mũi đã tiêm</div>
+            <div class="fs-4 fw-bold text-success">@Model.TongMuiDaTiem</div>
+            <small class="text-muted">Theo dõi hoàn tất: @Model.SoCaHoanTatTheoDoi / @Model.TongHoSoTheoDoi</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="small text-muted">Phản ứng sau tiêm</div>
+            <div class="fs-4 fw-bold text-danger">@Model.SoCaPhanUngSauTiem</div>
+            <small class="text-muted">Chuyển viện: @Model.SoCaChuyenVien ca</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="small text-muted">Giấy chứng nhận hiệu lực</div>
+            <div class="fs-4 fw-bold text-dark">@Model.TongGiayChungNhan</div>
+            <small class="text-muted">Kỳ @Model.TuNgay.ToString("dd/MM/yyyy") - @Model.DenNgay.ToString("dd/MM/yyyy")</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-semibold">Thống kê theo cơ sở y tế</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Cơ sở y tế</th>
+                            <th class="text-center">Sàng lọc</th>
+                            <th class="text-center">Mũi tiêm</th>
+                            <th class="text-center">Phản ứng</th>
+                            <th class="text-center">Chuyển viện</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.TheoCoSo.Count == 0)
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-3">Chưa có dữ liệu trong kỳ.</td></tr>
+                        }
+                        @foreach (var c in Model.TheoCoSo)
+                        {
+                            <tr>
+                                <td class="small fw-semibold">@c.TenCoSo</td>
+                                <td class="text-center">@c.SoLuotSangLoc</td>
+                                <td class="text-center text-success fw-semibold">@c.SoMuiTiem</td>
+                                <td class="text-center text-danger">@c.SoPhanUngBatThuong</td>
+                                <td class="text-center">@c.SoChuyenVien</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-semibold">Thống kê theo loại vắc-xin</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Vắc-xin</th>
+                            <th>Chương trình</th>
+                            <th class="text-center">Số mũi</th>
+                            <th class="text-center">Ca có phản ứng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.TheoVacXin.Count == 0)
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-3">Chưa có dữ liệu trong kỳ.</td></tr>
+                        }
+                        @foreach (var v in Model.TheoVacXin)
+                        {
+                            <tr>
+                                <td class="small fw-semibold">@v.TenVacXin</td>
+                                <td><small class="text-muted">@v.NhomChuongTrinh</small></td>
+                                <td class="text-center fw-semibold">@v.SoMuiDaTiem</td>
+                                <td class="text-center text-danger">@v.SoPhanUngLienQuan</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white fw-semibold">Chi tiết các ca phản ứng bất thường sau tiêm (@Model.ChiTietPhanUng.Count)</div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Thời điểm</th>
+                    <th>Trẻ em</th>
+                    <th>Cơ sở</th>
+                    <th>Mức độ</th>
+                    <th>Triệu chứng &amp; Xử trí</th>
+                    <th>Chuyển viện</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.ChiTietPhanUng.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-3">Không có phản ứng bất thường trong kỳ thống kê.</td></tr>
+                }
+                @foreach (var r in Model.ChiTietPhanUng)
+                {
+                    <tr>
+                        <td><small>@r.ThoiDiemDanhGia.ToString("dd/MM/yyyy HH:mm")</small></td>
+                        <td class="fw-semibold small">@r.TenTre</td>
+                        <td class="small">@r.TenCoSo</td>
+                        <td><span class="badge bg-danger">@r.MucDoPhanUng</span></td>
+                        <td class="small">
+                            <div>@(r.DauHieuToanThan ?? "-")</div>
+                            <div class="text-muted">Xử trí: @(r.BienPhapXuTri ?? "-")</div>
+                        </td>
+                        <td class="small">@(r.TenCoSoChuyenVien ?? "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

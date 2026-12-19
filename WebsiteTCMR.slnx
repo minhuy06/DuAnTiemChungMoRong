@@ -10,4 +10,5 @@
   <Folder Name="/03-WebApps/">
     <Project Path="WebsiteTCMR.Web/WebsiteTCMR.Web.csproj" />
   </Folder>
+  <Project Path="WebsiteTCMR.ML.Trainer/WebsiteTCMR.ML.Trainer.csproj" />
 </Solution>

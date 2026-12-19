@@ -41,6 +41,8 @@ public partial class TbNhanSuYte
 
     public virtual ICollection<TbGiayChungNhanTiemChung> TbGiayChungNhanTiemChungMaDieuDuongInNavigation { get; set; } = new List<TbGiayChungNhanTiemChung>();
 
+    public virtual ICollection<TbHoSoTre> TbHoSoTreXacMinh { get; set; } = new List<TbHoSoTre>();
+
     public virtual ICollection<TbHoSoTiemChung> TbHoSoTiemChung { get; set; } = new List<TbHoSoTiemChung>();
 
     public virtual ICollection<TbHoaDonThanhToan> TbHoaDonThanhToan { get; set; } = new List<TbHoaDonThanhToan>();

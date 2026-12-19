@@ -1,0 +1,11 @@
+@model WebsiteTCMR.Data.Entities.TbLoVacXin
+@{ var edit = !string.IsNullOrWhiteSpace(Model.SoLoVacXin); ViewData["Title"] = edit ? "Sửa lô vắc-xin" : "Thêm lô vắc-xin"; }
+<h2>@ViewData["Title"]</h2>
+<form method="post" asp-action="@(edit ? "BatchEdit" : "BatchCreate")" asp-route-id="@Model.SoLoVacXin">
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3"><label asp-for="SoLoVacXin" class="form-label">Số lô vắc-xin</label><input asp-for="SoLoVacXin" class="form-control" readonly="@(edit)" required /></div>
+<div class="mb-3"><label asp-for="MaVacXin" class="form-label">Vắc-xin</label><select asp-for="MaVacXin" class="form-select" required><option value="">-- Chọn vắc-xin --</option>@foreach(var v in (IEnumerable<WebsiteTCMR.Data.Entities.TbDanhMucVacXin>)ViewBag.Vaccines){<option value="@v.MaVacXin">@v.TenVacXin (@v.MaVacXin)</option>}</select></div>
+<div class="mb-3"><label asp-for="NgaySanXuat" class="form-label">Ngày sản xuất</label><input asp-for="NgaySanXuat" type="date" class="form-control" /></div>
+<div class="mb-3"><label asp-for="Hsd" class="form-label">Hạn sử dụng</label><input asp-for="Hsd" type="date" class="form-control" required /></div>
+<div class="mb-3"><label asp-for="TrangThai" class="form-label">Trạng thái</label><select asp-for="TrangThai" class="form-select"><option>Đang lưu hành</option><option>Ngừng lưu hành</option></select></div>
+<button class="btn btn-primary">Lưu</button> <a class="btn btn-secondary" asp-action="Inventory">Quay lại</a></form>

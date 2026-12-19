@@ -66,7 +66,7 @@
 
 ## 2. Tác nhân & Vai trò trong hệ thống
 
-Hệ thống phục vụ **7 nhóm tác nhân** trên sơ đồ Use Case (tương ứng khách vãng lai không cần đăng nhập và **6 vai trò định danh** trong bảng `tbVaiTro`):
+Hệ thống phục vụ **8 nhóm tác nhân** trên sơ đồ Use Case (tương ứng khách vãng lai không cần đăng nhập và **7 vai trò định danh** trong bảng `tbVaiTro`):
 
 | Mã vai trò (`tbVaiTro`) | Tác nhân trên Use Case | Phân hệ sử dụng chính |
 | :--- | :--- | :--- |
@@ -76,7 +76,8 @@ Hệ thống phục vụ **7 nhóm tác nhân** trên sơ đồ Use Case (tươn
 | `VT_BSSANGLOC` | **Bác sĩ khám sàng lọc (`BacSiKhamSangLoc`)** | `WebsiteTCMR.Web` (Khám sàng lọc, In phiếu) + `WebsiteTCMR.ML` |
 | `VT_BSTIEM` | **Bác sĩ tiêm (`BacSiTiem`)** | `WebsiteTCMR.Web` (Thực hiện tiêm & Trừ tồn kho lô) |
 | `VT_DIEUDUONG` | **Điều dưỡng (`DieuDuong`)** | `WebsiteTCMR.Web` (Theo dõi sau tiêm, In GCN tiêm chủng, Biên bản) |
-| `VT_ADMIN` | **Quản trị hệ thống (`Admin`)** | `WebsiteTCMR.Web` (Quản trị hệ thống, Danh mục & Báo cáo thống kê) |
+| `VT_QUANLYDM` | **Quản lý danh mục (`QuanLyDanhMuc`)** | `WebsiteTCMR.Web` (Cơ sở, phòng khám, khung giờ, vắc-xin & kho) |
+| `VT_ADMIN` | **Quản trị hệ thống (`Admin`)** | `WebsiteTCMR.Web` (Quản lý người dùng/vai trò và xem thống kê tổng hợp) |
 
 ---
 
@@ -139,6 +140,7 @@ Cả nhóm thống nhất sử dụng `(localdb)\MSSQLLocalDB` với **Windows A
 1. Mở **SQL Server Management Studio (SSMS)** hoặc **SQL Server Object Explorer** trong Visual Studio.
 2. Kết nối tới Server: `(localdb)\MSSQLLocalDB` (Authentication: `Windows Authentication`).
 3. Mở và thực thi tệp `database/SQLDatabase.sql` để tạo CSDL `QL_TiemChungTreEm_DaNang` cùng 21 bảng và dữ liệu mẫu.
+4. Nếu CSDL đã được tạo trước đó, chạy tiếp `database/04_XacMinhHoSoTre.sql` để thêm thông tin người/thời điểm xác minh và đặt mặc định hồ sơ trẻ mới là **Chưa xác minh**. Nếu vừa tạo CSDL từ `SQLDatabase.sql` bản hiện tại thì không cần chạy lại script này.
 
 ### Bước 3: Cấu hình khóa bảo mật (User Secrets cho JWT)
 Không ghi cứng `Jwt:SecretKey` vào `appsettings.json`. Chạy lệnh sau tại thư mục gốc Solution:

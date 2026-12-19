@@ -196,10 +196,13 @@ CREATE TABLE tbHoSoTre (
     NgaySinh     DATE          NOT NULL,
     GioiTinh     NVARCHAR(10)  NULL,
     TienSuDiUng  NVARCHAR(500) NULL,
-    TrangThai    NVARCHAR(30)  NOT NULL CONSTRAINT DF_tbHoSoTre_TrangThai DEFAULT N'Đã xác minh',
+    TrangThai    NVARCHAR(30)  NOT NULL CONSTRAINT DF_tbHoSoTre_TrangThai DEFAULT N'Chưa xác minh',
     NgayTao      DATETIME2     NOT NULL CONSTRAINT DF_tbHoSoTre_NgayTao DEFAULT SYSDATETIME(),
+    MaNhanSuXacMinh VARCHAR(30) NULL,
+    ThoiDiemXacMinh DATETIME2 NULL,
     CONSTRAINT PK_tbHoSoTre PRIMARY KEY (MaHoSoTre),
     CONSTRAINT FK_tbHoSoTre_tbKhachHangPhuHuynh FOREIGN KEY (MaKhachHang) REFERENCES tbKhachHangPhuHuynh(MaKhachHang),
+    CONSTRAINT FK_tbHoSoTre_tbNhanSuYTe_XacMinh FOREIGN KEY (MaNhanSuXacMinh) REFERENCES tbNhanSuYTe(MaNhanSu),
     CONSTRAINT CK_tbHoSoTre_NgaySinh CHECK (NgaySinh <= CAST(GETDATE() AS DATE)),
     CONSTRAINT CK_tbHoSoTre_GioiTinh CHECK (GioiTinh IN (N'Nam', N'Nữ', N'Khác'))
 );
@@ -426,14 +429,15 @@ CREATE TABLE tbGiayChungNhanTiemChung (
 GO
 
 -- ============================================================================
--- 1. tbVaiTro (6 vai trò chuẩn theo đặc tả hệ thống)
+-- 1. tbVaiTro (7 vai trò nội bộ/công khai theo đặc tả hệ thống)
 -- ============================================================================
 INSERT INTO tbVaiTro (MaVaiTro, TenVaiTro, MoTa, TrangThai) VALUES
-('VT_ADMIN',     N'Quản trị viên',        N'Quản lý tài khoản, phân quyền, danh mục và báo cáo thống kê toàn hệ thống', N'Hoạt động'),
+('VT_ADMIN',     N'Quản trị viên',        N'Quản lý danh sách người dùng, tài khoản và phân quyền vai trò',              N'Hoạt động'),
 ('VT_LETAN',     N'Lễ tân',               N'Tiếp nhận, quản lý lịch hẹn, hồ sơ hành chính và thu phí dịch vụ',        N'Hoạt động'),
 ('VT_BSSANGLOC', N'Bác sĩ khám sàng lọc', N'Khám lâm sàng, đánh giá sức khỏe và chỉ định vắc-xin trước tiêm',        N'Hoạt động'),
 ('VT_BSTIEM',    N'Bác sĩ tiêm',          N'Thực hiện tiêm chủng, ghi nhận lô vắc-xin và quản lý tồn kho phòng tiêm',   N'Hoạt động'),
 ('VT_DIEUDUONG', N'Điều dưỡng',           N'Theo dõi 30 phút sau tiêm, xử trí phản ứng và cấp giấy chứng nhận',         N'Hoạt động'),
+('VT_QUANLYDM',  N'Quản lý danh mục',     N'Quản trị cơ sở, phòng khám, khung giờ, danh mục vắc-xin và tồn kho',    N'Hoạt động'),
 ('VT_PHUHUYNH',  N'Phụ huynh',            N'Đăng ký lịch hẹn trực tuyến, quản lý hồ sơ con và tra cứu lịch sử tiêm',    N'Hoạt động');
 GO
 
@@ -936,4 +940,28 @@ INSERT INTO tbGiayChungNhanTiemChung (SoGCN, MaThucHienTiem, MaDieuDuongIn, MaBa
 ('GCN-261025-013', 'THT14', 'NS14', 'NS07', NULL,             1, 'QR-GCN-261025-013', '2026-10-25 09:28:00', N'Prevenar 13 (Mũi 3)',     '2026-11-25', 1, N'Đang hiệu lực'),
 ('GCN-261025-014', 'THT15', 'NS14', 'NS07', NULL,             1, 'QR-GCN-261025-014', '2026-10-25 09:56:00', N'Prevenar 13 (Mũi 2)',     '2026-11-25', 1, N'Đang hiệu lực'),
 ('GCN-261025-015', 'THT03', 'NS12', 'NS05', NULL,             1, 'QR-GCN-261025-015', '2026-10-25 08:38:00', N'Hexaxim (Mũi 4)',         '2027-04-25', 0, N'Đã thu hồi'); -- Thu hồi do trẻ phản vệ nặng chuyển viện ở TD02
+GO
+
+-- ============================================================================
+-- BỔ SUNG: LỊCH SỬ NHẬP / XUẤT KHO VẮC-XIN (phục vụ kiểm kê và truy vết)
+-- Có thể chạy lại script mà không tạo trùng bảng.
+-- ============================================================================
+IF OBJECT_ID(N'dbo.tbLichSuKhoVacXin', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.tbLichSuKhoVacXin
+    (
+        Id BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_tbLichSuKhoVacXin PRIMARY KEY,
+        MaLoCoSo VARCHAR(30) NOT NULL,
+        LoaiGiaoDich NVARCHAR(20) NOT NULL,
+        SoLuong INT NOT NULL,
+        SoLuongTruoc INT NOT NULL,
+        SoLuongSau INT NOT NULL,
+        LyDo NVARCHAR(500) NULL,
+        NguoiThucHien NVARCHAR(150) NULL,
+        ThoiGian DATETIME2 NOT NULL CONSTRAINT DF_tbLichSuKhoVacXin_ThoiGian DEFAULT SYSDATETIME(),
+        CONSTRAINT FK_tbLichSuKho_tbCoSoLoVacXin FOREIGN KEY (MaLoCoSo) REFERENCES dbo.tbCoSoLoVacXin(MaLoCoSo),
+        CONSTRAINT CK_tbLichSuKho_SoLuong CHECK (SoLuong > 0),
+        CONSTRAINT CK_tbLichSuKho_Loai CHECK (LoaiGiaoDich IN (N'Nhập kho', N'Xuất kho'))
+    );
+END;
 GO

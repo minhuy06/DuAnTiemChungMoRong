@@ -1,0 +1,23 @@
+@model IEnumerable<WebsiteTCMR.Data.Entities.TbCoSoLoVacXin>
+@{ ViewData["Title"] = "Tra cứu vắc-xin tại cơ sở"; }
+<div class="container py-4">
+    <div class="p-4 p-lg-5 rounded-4 text-white mb-4" style="background:linear-gradient(120deg,#075985,#0f766e)">
+        <div class="small text-uppercase opacity-75">CỔNG BÁC SĨ TIÊM</div>
+        <h1 class="h2 fw-bold mt-2">Tra cứu vắc-xin & lô đang lưu hành</h1>
+        <p class="mb-0">Cơ sở phụ trách: <strong>@(ViewBag.FacilityName ?? "Chưa được phân công")</strong></p>
+        @if (ViewBag.FacilityAddress != null) { <div class="small mt-1">@ViewBag.FacilityAddress</div> }
+    </div>
+    @if (ViewBag.Warning != null) { <div class="alert alert-warning">@ViewBag.Warning</div> }
+    else {
+        <div class="row g-3 mb-4">
+            <div class="col-md-6"><div class="card card-body"><span class="text-muted">Loại vắc-xin có tồn khả dụng</span><strong class="display-6">@ViewBag.VaccineCount</strong></div></div>
+            <div class="col-md-6"><div class="card card-body"><span class="text-muted">Tổng liều khả dụng</span><strong class="display-6">@ViewBag.TotalDoses</strong></div></div>
+        </div>
+    }
+    <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h4 mb-0">Các lô đủ điều kiện tra cứu</h2><a class="btn btn-outline-secondary" asp-action="Vaccines">Danh mục vắc-xin</a></div>
+    <div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>Vắc-xin</th><th>Nhóm</th><th>Số lô</th><th>Hạn sử dụng</th><th>Tồn khả dụng</th><th>Trạng thái</th></tr></thead><tbody>
+    @foreach (var x in Model) { <tr><td><strong>@x.SoLoVacXinNavigation.MaVacXinNavigation.TenVacXin</strong><small class="d-block text-muted">@x.SoLoVacXinNavigation.MaVacXinNavigation.NhaSanXuat</small></td><td>@x.SoLoVacXinNavigation.MaVacXinNavigation.NhomChuongTrinh</td><td>@x.SoLoVacXin</td><td>@x.SoLoVacXinNavigation.Hsd.ToString("dd/MM/yyyy")</td><td><strong>@x.SoLuongTon</strong></td><td><span class="badge bg-success">Đang lưu hành</span></td></tr> }
+    @if (!Model.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">Hiện không có lô vắc-xin đủ điều kiện tại cơ sở được phân công.</td></tr> }
+    </tbody></table></div>
+    <div class="alert alert-info small mt-3">Danh sách chỉ hiển thị lô còn hạn, có tồn kho, đang sử dụng tại cơ sở được gán cho tài khoản bác sĩ. Màn hình này chỉ có quyền tra cứu.</div>
+</div>

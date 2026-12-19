@@ -1,22 +1,57 @@
-﻿@using WebsiteTCMR.Shared.Constants
+@using WebsiteTCMR.Shared.Constants
 @{
     ViewData["Title"] = "Trang chủ nội bộ";
+    var hoTen = User.FindFirst(CurrentUserClaims.HoTen)?.Value ?? User.Identity?.Name ?? "Nhân viên";
+    var tenVaiTro = User.FindFirst(CurrentUserClaims.TenVaiTro)?.Value ?? "Nhân sự y tế";
 }
 
-<div class="py-4 text-center">
-    <h2 class="fw-bold text-primary mb-2">Hệ thống Quản lý Tiêm chủng Mở rộng &amp; Dịch vụ cho Trẻ em</h2>
-    <p class="text-muted mb-4">Cổng Nghiệp vụ Nội bộ Y tế &amp; Quản trị Hệ thống (TP. Đà Nẵng)</p>
+<div class="staff-dashboard">
+    <section class="staff-hero">
+        <span class="eyebrow">TRUNG TÂM TIÊM CHỦNG ĐÀ NẴNG</span>
+        <h1>Xin chào, @hoTen</h1>
+        <p>Không gian làm việc dành cho các nghiệp vụ tiêm chủng. Chọn phân hệ của bạn để tiếp tục.</p>
+        <span class="staff-user"><span aria-hidden="true">●</span> @tenVaiTro</span>
+    </section>
 
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        var hoTen = User.FindFirst(CurrentUserClaims.HoTen)?.Value ?? User.Identity.Name;
-        var tenVaiTro = User.FindFirst(CurrentUserClaims.TenVaiTro)?.Value;
-        <div class="alert alert-success d-inline-block px-4">
-            Đang đăng nhập với tài khoản: <strong>@hoTen</strong> — Vai trò: <strong>@tenVaiTro</strong>
+    <section aria-label="Phân hệ được cấp quyền">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+            <div><h2 class="h4 fw-bold mb-1">Phân hệ của bạn</h2><p class="text-muted mb-0">Các chức năng được hiển thị theo vai trò tài khoản.</p></div>
         </div>
-    }
-    else
-    {
-        <a asp-controller="Auth" asp-action="Login" class="btn btn-primary px-4">Đăng nhập để bắt đầu làm việc</a>
-    }
+        <div class="staff-modules">
+            @if (User.IsInRole(Roles.Admin))
+            {
+                <a asp-controller="AdminUser" asp-action="Index" class="staff-module"><span class="staff-module-icon">01</span><span><strong>Người dùng &amp; phân quyền</strong><small>Xem danh sách, cập nhật tài khoản và quản lý vai trò.</small></span></a>
+                <a asp-controller="ClinicalReport" asp-action="Index" class="staff-module"><span class="staff-module-icon">02</span><span><strong>Thống kê hệ thống</strong><small>Xem số liệu tổng hợp theo thời gian và cơ sở.</small></span></a>
+            }
+            @if (User.IsInRole(Roles.CatalogManager))
+            {
+                <a asp-controller="AdminCatalog" asp-action="Index" class="staff-module"><span class="staff-module-icon">DM</span><span><strong>Danh mục &amp; kho</strong><small>Quản trị cơ sở, vắc-xin, lô và tồn kho.</small></span></a>
+            }
+            @if (User.IsInRole(Roles.LeTan))
+            {
+                <a asp-controller="LichHen" asp-action="Index" class="staff-module"><span class="staff-module-icon">LH</span><span><strong>Lịch hẹn</strong><small>Tra cứu, xác nhận và cập nhật lịch tại quầy.</small></span></a>
+                <a asp-controller="TiepNhan" asp-action="Index" class="staff-module"><span class="staff-module-icon">TN</span><span><strong>Tiếp nhận</strong><small>Đón tiếp bệnh nhi và cấp số thứ tự.</small></span></a>
+                <a asp-controller="ThanhToan" asp-action="Index" class="staff-module"><span class="staff-module-icon">TT</span><span><strong>Thanh toán</strong><small>Xác nhận hóa đơn và in biên lai.</small></span></a>
+            }
+            @if (User.IsInRole(Roles.BacSiSangLoc))
+            {
+                <a asp-controller="Screening" asp-action="Index" class="staff-module"><span class="staff-module-icon">SL</span><span><strong>Khám sàng lọc</strong><small>Tiếp nhận danh sách chờ và ghi nhận kết quả khám.</small></span></a>
+                <a asp-controller="Screening" asp-action="ChildHistory" class="staff-module"><span class="staff-module-icon">HS</span><span><strong>Hồ sơ tiêm trẻ</strong><small>Tra cứu thông tin và lịch sử tiêm chủng.</small></span></a>
+            }
+            @if (User.IsInRole(Roles.BacSiTiem))
+            {
+                <a asp-controller="Injection" asp-action="Index" class="staff-module"><span class="staff-module-icon">TI</span><span><strong>Thực hiện tiêm</strong><small>Ghi nhận mũi tiêm theo chỉ định.</small></span></a>
+                <a asp-controller="DoctorCatalog" asp-action="Index" class="staff-module"><span class="staff-module-icon">TK</span><span><strong>Tồn kho tại cơ sở</strong><small>Tra cứu lô vắc-xin còn sử dụng được.</small></span></a>
+                <a asp-controller="DoctorCatalog" asp-action="Vaccines" class="staff-module"><span class="staff-module-icon">VX</span><span><strong>Danh mục vắc-xin</strong><small>Tìm kiếm vắc-xin theo tên và chương trình.</small></span></a>
+            }
+            @if (User.IsInRole(Roles.DieuDuong))
+            {
+                <a asp-controller="PostVaccination" asp-action="Index" class="staff-module"><span class="staff-module-icon">TD</span><span><strong>Theo dõi sau tiêm</strong><small>Ghi nhận tình trạng và phản ứng sau tiêm.</small></span></a>
+            }
+            @if (User.IsInRole(Roles.LeTan) || User.IsInRole(Roles.BacSiSangLoc) || User.IsInRole(Roles.BacSiTiem) || User.IsInRole(Roles.DieuDuong))
+            {
+                <a asp-controller="ClinicalReport" asp-action="Index" class="staff-module"><span class="staff-module-icon">BC</span><span><strong>Báo cáo nghiệp vụ</strong><small>Xem thống kê phù hợp với phân hệ của bạn.</small></span></a>
+            }
+        </div>
+    </section>
 </div>
