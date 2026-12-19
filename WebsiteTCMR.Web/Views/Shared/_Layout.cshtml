@@ -49,6 +49,10 @@
                         @if (User.IsInRole(Roles.LeTan))
                         {
                             <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "XacMinhHoSoTre" ? "active" : null)"
+                                   asp-area="" asp-controller="XacMinhHoSoTre" asp-action="Index">Xác minh hồ sơ trẻ</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "LichHen" ? "active" : null)"
                                    asp-area="" asp-controller="LichHen" asp-action="Index">Lịch hẹn</a>
                             </li>

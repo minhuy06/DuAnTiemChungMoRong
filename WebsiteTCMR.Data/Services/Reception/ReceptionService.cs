@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using WebsiteTCMR.Data.Context;
 using WebsiteTCMR.Data.Entities;
 using WebsiteTCMR.Data.Services.Common;
+using WebsiteTCMR.Shared.Constants;
 using WebsiteTCMR.Shared.DTOs.Reception;
 
 namespace WebsiteTCMR.Data.Services.Reception;
@@ -126,6 +127,9 @@ public class ReceptionService : IReceptionService
 
         if (lich == null)
             return ServiceResult<ReceptionRecordDto>.NotFound("Không tìm thấy lịch hẹn.");
+
+        if (lich.MaHoSoTreNavigation.TrangThai != ChildProfileStatuses.Verified)
+            return ServiceResult<ReceptionRecordDto>.BadRequest("Hồ sơ trẻ chưa xác minh. Vui lòng đối chiếu giấy tờ và xác minh hồ sơ trước khi tiếp nhận.");
 
         if (lich.TbHoSoTiemChung != null)
             return ServiceResult<ReceptionRecordDto>.Conflict("Lịch hẹn này đã được tiếp nhận.");

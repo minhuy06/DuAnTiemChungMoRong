@@ -196,10 +196,13 @@ CREATE TABLE tbHoSoTre (
     NgaySinh     DATE          NOT NULL,
     GioiTinh     NVARCHAR(10)  NULL,
     TienSuDiUng  NVARCHAR(500) NULL,
-    TrangThai    NVARCHAR(30)  NOT NULL CONSTRAINT DF_tbHoSoTre_TrangThai DEFAULT N'Đã xác minh',
+    TrangThai    NVARCHAR(30)  NOT NULL CONSTRAINT DF_tbHoSoTre_TrangThai DEFAULT N'Chưa xác minh',
     NgayTao      DATETIME2     NOT NULL CONSTRAINT DF_tbHoSoTre_NgayTao DEFAULT SYSDATETIME(),
+    MaNhanSuXacMinh VARCHAR(30) NULL,
+    ThoiDiemXacMinh DATETIME2 NULL,
     CONSTRAINT PK_tbHoSoTre PRIMARY KEY (MaHoSoTre),
     CONSTRAINT FK_tbHoSoTre_tbKhachHangPhuHuynh FOREIGN KEY (MaKhachHang) REFERENCES tbKhachHangPhuHuynh(MaKhachHang),
+    CONSTRAINT FK_tbHoSoTre_tbNhanSuYTe_XacMinh FOREIGN KEY (MaNhanSuXacMinh) REFERENCES tbNhanSuYTe(MaNhanSu),
     CONSTRAINT CK_tbHoSoTre_NgaySinh CHECK (NgaySinh <= CAST(GETDATE() AS DATE)),
     CONSTRAINT CK_tbHoSoTre_GioiTinh CHECK (GioiTinh IN (N'Nam', N'Nữ', N'Khác'))
 );

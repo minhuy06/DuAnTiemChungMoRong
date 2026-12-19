@@ -25,7 +25,13 @@ public partial class TbHoSoTre
 
     public DateTime NgayTao { get; set; }
 
+    public string? MaNhanSuXacMinh { get; set; }
+
+    public DateTime? ThoiDiemXacMinh { get; set; }
+
     public virtual TbKhachHangPhuHuynh MaKhachHangNavigation { get; set; } = null!;
+
+    public virtual TbNhanSuYte? MaNhanSuXacMinhNavigation { get; set; }
 
     public virtual ICollection<TbLichHen> TbLichHen { get; set; } = new List<TbLichHen>();
 }
