@@ -1,0 +1,94 @@
+@model WebsiteTCMR.Shared.DTOs.Clinical.ScreeningPrintSlipDto
+@using WebsiteTCMR.Shared.Enums
+@{
+    Layout = "_PrintLayout";
+    ViewData["Title"] = Model.TieuDePhieu;
+}
+
+<div class="print-header d-flex justify-content-between align-items-start">
+    <div>
+        <div class="fw-bold text-uppercase">@Model.TenCoSo</div>
+        <div class="small text-muted">@Model.DiaChiCoSo</div>
+        <div class="small text-muted">Phòng khám: @Model.TenPhongKham</div>
+    </div>
+    <div class="text-end small">
+        <div><strong>Mã phiếu:</strong> @Model.MaPhieuSangLoc</div>
+        <div><strong>Hồ sơ:</strong> @Model.MaHoSoTiemChung (STT #@Model.SoThuTu)</div>
+        <div><strong>Thời gian khám:</strong> @Model.ThoiGianKham.ToString("dd/MM/yyyy HH:mm")</div>
+    </div>
+</div>
+
+<h4 class="text-center fw-bold text-uppercase mb-3">@Model.TieuDePhieu</h4>
+
+<div class="row small g-2 mb-3 border rounded p-3">
+    <div class="col-md-6"><strong>Họ và tên trẻ:</strong> @Model.TenTre</div>
+    <div class="col-md-3"><strong>Ngày sinh:</strong> @Model.NgaySinhTre.ToString("dd/MM/yyyy")</div>
+    <div class="col-md-3"><strong>Giới tính:</strong> @(Model.GioiTinhTre ?? "Chưa rõ")</div>
+    <div class="col-md-6"><strong>Người giám hộ:</strong> @Model.TenPhuHuynh</div>
+    <div class="col-md-6"><strong>SĐT liên hệ:</strong> @Model.SdtPhuHuynh</div>
+</div>
+
+<h6 class="fw-bold">I. Kết quả khám sàng lọc &amp; Sinh hiệu</h6>
+<div class="row small g-2 mb-3">
+    <div class="col-3"><strong>Nhiệt độ:</strong> @Model.NhietDo.ToString("0.0") °C</div>
+    <div class="col-3"><strong>Mạch:</strong> @Model.Mach l/p</div>
+    <div class="col-3"><strong>Nhịp thở:</strong> @Model.NhipTho l/p</div>
+    <div class="col-3"><strong>Cân nặng:</strong> @Model.CanNang.ToString("0.00") kg</div>
+    <div class="col-12"><strong>Tình trạng hiện tại:</strong> @Model.TinhTrangHienTai</div>
+    <div class="col-12"><strong>Kết luận:</strong> <span class="fw-bold">@Model.KetLuan</span></div>
+</div>
+
+@if (Model.FormType == PrintFormType.InjectionReferralSlip)
+{
+    <h6 class="fw-bold">II. Chỉ định vắc-xin &amp; Điều phối phòng tiêm</h6>
+    <div class="small mb-2">
+        <strong>Phòng tiêm tiếp nhận:</strong> @(Model.TenPhongTiemTiepNhan ?? "Chưa phân phòng")
+        <span class="ms-3"><strong>Trạng thái thanh toán:</strong> @Model.TrangThaiThanhToan</span>
+    </div>
+    <table class="table table-bordered table-sm small mb-4">
+        <thead class="table-light">
+            <tr>
+                <th>Vắc-xin</th>
+                <th class="text-center">Mũi thứ</th>
+                <th>Liều lượng</th>
+                <th>Đường tiêm</th>
+                <th>Ghi chú</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.ChiDinhs)
+            {
+                <tr>
+                    <td class="fw-semibold">@item.TenVacXin</td>
+                    <td class="text-center">@item.ThuTuMuiTiem</td>
+                    <td>@item.LieuLuongChiDinh @item.DonViChiDinh</td>
+                    <td>@item.DuongTiemChiDinh</td>
+                    <td>@(item.GhiChu ?? "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <h6 class="fw-bold">II. Thông tin hoãn tiêm &amp; Lịch hẹn tiêm lại</h6>
+    <div class="border rounded p-3 small mb-4">
+        <div><strong>Lý do hoãn tiêm:</strong> @(Model.LyDoKetLuan ?? "-")</div>
+        <div class="mt-1">
+            <strong>Ngày hẹn tiêm lại dự kiến:</strong>
+            @(Model.NgayHenTiemLai.HasValue ? Model.NgayHenTiemLai.Value.ToString("dd/MM/yyyy") : "Chưa ấn định")
+        </div>
+    </div>
+}
+
+<div class="row mt-4 small">
+    <div class="col-6 text-center">
+        <div><strong>Người giám hộ</strong></div>
+        <div class="text-muted">(Ký, ghi rõ họ tên)</div>
+    </div>
+    <div class="col-6 sign-box">
+        <div><em>Đà Nẵng, ngày @Model.ThoiGianKham.Day tháng @Model.ThoiGianKham.Month năm @Model.ThoiGianKham.Year</em></div>
+        <div><strong>Bác sĩ khám sàng lọc</strong></div>
+        <div class="mt-4 pt-3 fw-bold">@Model.TenBacSiKham</div>
+    </div>
+</div>

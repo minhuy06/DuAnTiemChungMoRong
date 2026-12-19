@@ -1,0 +1,158 @@
+@model WebsiteTCMR.Shared.DTOs.Clinical.InjectionExecutionDetailDto
+@using WebsiteTCMR.Shared.Constants
+@using WebsiteTCMR.Shared.Utilities
+@{
+    ViewData["Title"] = "Thực hiện tiêm chủng";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h4 class="fw-bold text-primary mb-0">Thực hiện tiêm — @Model.TenTre <small class="text-muted fw-normal">(@Model.MaHoSoTiemChung)</small></h4>
+        <small class="text-muted">STT: #@Model.SoThuTu • Phòng tiêm: @(Model.TenPhongTiem ?? "-") • Cơ sở: @Model.TenCoSo</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Inventory" asp-route-maCoSo="@Model.MaCoSo" class="btn btn-outline-primary btn-sm">Kiểm tra kho cơ sở</a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">&larr; Danh sách cần tiêm</a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success py-2 small">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger py-2 small">@TempData["ErrorMessage"]</div>
+}
+
+<div class="card shadow-sm border-0 p-3 mb-3">
+    <div class="row small g-2">
+        <div class="col-md-4"><strong>Trẻ em:</strong> @Model.TenTre (@ClinicalStatusMapper.FormatAgeDisplay(Model.NgaySinhTre))</div>
+        <div class="col-md-4"><strong>Phụ huynh:</strong> @Model.TenPhuHuynh (@Model.SdtPhuHuynh)</div>
+        <div class="col-md-4">
+            <strong>Trạng thái hồ sơ:</strong>
+            <span class="badge @ClinicalStatusMapper.GetBadgeClass(Model.TrangThaiHoSo)">@Model.TrangThaiHoSo</span>
+            <span class="badge @ClinicalStatusMapper.GetBadgeClass(Model.TrangThaiThanhToan) ms-1">@Model.TrangThaiThanhToan</span>
+        </div>
+        <div class="col-md-4"><strong>BS khám sàng lọc:</strong> @Model.TenBacSiKham</div>
+        <div class="col-md-4"><strong>Sinh hiệu:</strong> @Model.NhietDo.ToString("0.0") °C • @Model.CanNang.ToString("0.00") kg</div>
+        <div class="col-md-4">
+            <strong>Dị ứng:</strong>
+            @if (!string.IsNullOrWhiteSpace(Model.TienSuDiUng))
+            {
+                <span class="badge bg-danger">@Model.TienSuDiUng</span>
+            }
+            else
+            {
+                <span class="text-success">Không ghi nhận</span>
+            }
+        </div>
+    </div>
+</div>
+
+@foreach (var item in Model.ChiDinhs)
+{
+    var isInjected = item.TrangThai == PrescriptionItemStatuses.Injected;
+    <div class="card shadow-sm border-0 p-3 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+            <div>
+                <h6 class="fw-bold mb-0">@item.TenVacXin — Mũi @item.ThuTuMuiTiem</h6>
+                <small class="text-muted">
+                    Liều chỉ định: <strong>@item.LieuLuongChiDinh @item.DonViChiDinh</strong> • Đường dùng: <strong>@item.DuongTiemChiDinh</strong> • @item.NhomChuongTrinh
+                </small>
+            </div>
+            <span class="badge @ClinicalStatusMapper.GetBadgeClass(item.TrangThai)">@item.TrangThai</span>
+        </div>
+
+        @if (!isInjected)
+        {
+            @if (item.LoKhaDung.Count == 0)
+            {
+                <div class="alert alert-danger py-2 small mb-0">
+                    Hiện không còn lô vắc-xin <strong>@item.TenVacXin</strong> hợp lệ (còn hạn và còn tồn kho) tại @Model.TenCoSo.
+                </div>
+            }
+            else
+            {
+                <form asp-action="ConfirmInjection" method="post" class="row g-2 align-items-end">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="maHoSoTiemChung" value="@Model.MaHoSoTiemChung" />
+                    <input type="hidden" name="MaChiDinh" value="@item.MaChiDinh" />
+
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Chọn lô vắc-xin tại cơ sở (ưu tiên HSD gần nhất) *</label>
+                        <select name="MaLoCoSo" class="form-select form-select-sm" required>
+                            @foreach (var b in item.LoKhaDung)
+                            {
+                                <option value="@b.MaLoCoSo">
+                                    Lô @b.SoLoVacXin — HSD: @b.Hsd.ToString("dd/MM/yyyy") — Tồn: @b.SoLuongTon @(b.IsNearExpiry ? "(Sắp hết hạn)" : "")
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Vị trí tiêm / uống *</label>
+                        <input type="text" name="ViTriTiem" value="@item.ViTriTiemMacDinh" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Phòng theo dõi sau tiêm</label>
+                        <select name="MaPhongTheoDoi" class="form-select form-select-sm">
+                            @foreach (var r in Model.PhongTheoDois)
+                            {
+                                <option value="@r.MaPhong">@r.TenPhong</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success btn-sm w-100 fw-semibold">
+                            Xác nhận đã tiêm
+                        </button>
+                    </div>
+                </form>
+            }
+        }
+        else
+        {
+            <div class="border rounded p-2 bg-light small mb-2">
+                <div>
+                    <strong>Mã thực hiện:</strong> @item.MaThucHienTiem (Phiên bản @item.PhienBan • @item.TrangThaiThucHien)
+                    | <strong>Số lô:</strong> @item.SoLoVacXin
+                    | <strong>Vị trí:</strong> @item.ViTriTiemThucTe
+                    | <strong>Thời điểm:</strong> @(item.ThoiDiemTiem?.ToString("dd/MM/yyyy HH:mm"))
+                    | <strong>BS tiêm:</strong> @item.TenBacSiTiem
+                </div>
+            </div>
+
+            <details class="small">
+                <summary class="text-primary fw-semibold" style="cursor: pointer;">Điều chỉnh thông tin mũi tiêm (lưu vết &amp; thay thế GCN cũ)</summary>
+                <form asp-action="AdjustInjection" method="post" class="row g-2 align-items-end mt-2">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="maHoSoTiemChung" value="@Model.MaHoSoTiemChung" />
+                    <input type="hidden" name="MaThucHienTiem" value="@item.MaThucHienTiem" />
+                    <input type="hidden" name="PhienBanHienTai" value="@item.PhienBan" />
+                    <div class="col-md-3">
+                        <label class="form-label small mb-1">Lô vắc-xin</label>
+                        <select name="MaLoCoSo" class="form-select form-select-sm">
+                            <option value="@item.MaLoCoSo" selected>Giữ nguyên (@item.SoLoVacXin)</option>
+                            @foreach (var b in item.LoKhaDung.Where(x => x.MaLoCoSo != item.MaLoCoSo))
+                            {
+                                <option value="@b.MaLoCoSo">Đổi sang @b.SoLoVacXin (Tồn: @b.SoLuongTon)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small mb-1">Vị trí tiêm mới *</label>
+                        <input type="text" name="ViTriTiem" value="@item.ViTriTiemThucTe" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small mb-1">Lý do điều chỉnh *</label>
+                        <input type="text" name="LyDoDieuChinh" class="form-control form-control-sm" placeholder="VD: Cập nhật vị trí tiêm thực tế..." required />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold">Lưu điều chỉnh</button>
+                    </div>
+                </form>
+            </details>
+        }
+    </div>
+}

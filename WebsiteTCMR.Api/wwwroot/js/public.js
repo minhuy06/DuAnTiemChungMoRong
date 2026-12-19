@@ -1,5 +1,18 @@
+import { getCurrentUser, clearAuthSession } from "./apiClient.js";
+
 const $ = (id) => document.getElementById(id);
 const money = (value) => new Intl.NumberFormat("vi-VN").format(value || 0) + " đ";
+function renderAuthNav() {
+  const host = $("navAuth");
+  if (!host) return;
+  const user = getCurrentUser();
+  if (!user) {
+    host.innerHTML = '<a href="/login.html" class="nav-login">Đăng nhập</a><a href="/register.html" class="nav-register">Đăng ký</a>';
+    return;
+  }
+  host.innerHTML = `<a href="/profile.html" class="nav-register">Hồ sơ: ${escapeHtml(user.hoTen || "Phụ huynh")}</a><button id="publicLogout" class="nav-login" type="button">Đăng xuất</button>`;
+  $("publicLogout")?.addEventListener("click", () => { clearAuthSession(); window.location.reload(); });
+}
 async function request(path) {
   const response = await fetch(`/api/catalog/${path}`);
   if (!response.ok) throw new Error("Không thể tải dữ liệu. Vui lòng thử lại.");
@@ -38,6 +51,7 @@ async function loadGuides() {
     $("guideResults").innerHTML = result.data.map(g => `<article class="item"><span class="tag">${escapeHtml(g.category)}</span><h3>${escapeHtml(g.title)}</h3><p>${escapeHtml(g.summary)}</p></article>`).join("");
   } catch(e) { showError("guideResults", e.message); }
 }
+renderAuthNav();
 $("searchVaccines").addEventListener("click", loadVaccines);
 loadVaccines(); loadFacilities(); loadGuides();
 

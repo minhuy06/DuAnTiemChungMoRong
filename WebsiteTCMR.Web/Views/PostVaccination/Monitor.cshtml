@@ -1,0 +1,342 @@
+@model WebsiteTCMR.Shared.DTOs.Clinical.MonitoringDetailDto
+@using WebsiteTCMR.Shared.Constants
+@using WebsiteTCMR.Shared.DTOs.Clinical
+@using WebsiteTCMR.Shared.Utilities
+@{
+    ViewData["Title"] = "Theo dõi sau tiêm & Cấp chứng nhận";
+    var info = Model.ThongTin;
+    var facilities = ViewBag.Facilities as List<FacilityOptionDto> ?? [];
+    var isTransferred = info.TrangThai == VaccinationRecordStatuses.Transferred;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h4 class="fw-bold text-primary mb-0">Theo dõi sau tiêm — @info.TenTre <small class="text-muted fw-normal">(@info.MaHoSoTheoDoi)</small></h4>
+        <small class="text-muted">Hồ sơ tiêm: @info.MaHoSoTiemChung • @info.TenPhongTheoDoi (@info.TenCoSo)</small>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">&larr; Danh sách theo dõi</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success py-2 small">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger py-2 small">@TempData["ErrorMessage"]</div>
+}
+
+<!-- Thông tin chung & Đếm ngược 30 phút -->
+<div class="card shadow-sm border-0 p-3 mb-3">
+    <div class="row align-items-center g-2">
+        <div class="col-md-8 small">
+            <div>
+                <strong>Trẻ:</strong> @info.TenTre (@ClinicalStatusMapper.FormatAgeDisplay(info.NgaySinhTre)) |
+                <strong>Phụ huynh:</strong> @info.TenPhuHuynh (@info.SdtPhuHuynh)
+            </div>
+            <div class="mt-1">
+                <strong>Bắt đầu theo dõi:</strong> @info.ThoiDiemBatDau.ToString("dd/MM/yyyy HH:mm:ss") |
+                <strong>Mốc đủ 30 phút:</strong> @info.ThoiDiemDu30Phut.ToString("dd/MM/yyyy HH:mm:ss")
+                @if (!string.IsNullOrWhiteSpace(info.TienSuDiUng))
+                {
+                    <span class="badge bg-danger ms-2">Dị ứng: @info.TienSuDiUng</span>
+                }
+            </div>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <span class="badge @ClinicalStatusMapper.GetBadgeClass(info.TrangThai) fs-6 me-2">@info.TrangThai</span>
+            <div id="countdown-badge" class="small fw-bold mt-1 text-primary"
+                 data-target-iso="@info.ThoiDiemDu30Phut.ToString("yyyy-MM-ddTHH:mm:ss")">
+                @(info.DaDuThoiGianToiThieu ? "Đã đủ 30 phút theo dõi tối thiểu" : $"Đang đếm ngược: còn ~{info.SoPhutConLai} phút")
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Cột trái: Các mũi đã tiêm & Cấp GCN + Lịch sử đánh giá -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 p-3 mb-3">
+            <h6 class="fw-bold mb-2">Các mũi đã tiêm &amp; Giấy chứng nhận (@Model.MuiDaTiem.Count)</h6>
+            @if (!info.CoTheCapGiayChungNhan)
+            {
+                <div class="alert alert-info py-2 small mb-2">
+                    Chứng nhận chỉ được cấp/in sau khi hồ sơ chuyển sang trạng thái <strong>Hoàn tất theo dõi</strong>.
+                </div>
+            }
+            @foreach (var m in Model.MuiDaTiem)
+            {
+                <div class="border rounded p-2 mb-2 small">
+                    <div class="d-flex justify-content-between">
+                        <strong>@m.TenVacXin (Mũi @m.ThuTuMuiTiem)</strong>
+                        <span class="badge bg-light text-dark border">Lô @m.SoLoVacXin</span>
+                    </div>
+                    <div class="text-muted">
+                        Vị trí: @m.ViTriTiem • @m.ThoiDiemTiem.ToString("dd/MM/yyyy HH:mm") • BS: @m.TenBacSiTiem
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(m.SoGcnHieuLuc))
+                    {
+                        <div class="mt-1">
+                            <span class="badge bg-success">@m.SoGcnHieuLuc (v@m.PhienBanGcn)</span>
+                            <span class="text-muted ms-1">Đã in: @m.SoLanIn lần • QR: @m.QrDinhDanh</span>
+                        </div>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(m.TrangThaiGcn))
+                    {
+                        <div class="mt-1">
+                            <span class="badge bg-secondary">GCN trước: @m.TrangThaiGcn (v@m.PhienBanGcn)</span>
+                        </div>
+                    }
+
+                    @if (info.CoTheCapGiayChungNhan)
+                    {
+                        <div class="mt-2 d-flex gap-1">
+                            <a asp-action="PrintCertificate" asp-route-id="@m.MaThucHienTiem" asp-route-maHoSoTheoDoi="@info.MaHoSoTheoDoi" asp-route-preview="true"
+                               class="btn btn-outline-primary btn-sm">Xem trước GCN</a>
+                            <a asp-action="PrintCertificate" asp-route-id="@m.MaThucHienTiem" asp-route-maHoSoTheoDoi="@info.MaHoSoTheoDoi"
+                               class="btn btn-success btn-sm fw-semibold">
+                                @(string.IsNullOrWhiteSpace(m.SoGcnHieuLuc) ? "Cấp & In GCN (QR)" : "In lại GCN (QR)")
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="card shadow-sm border-0 p-3">
+            <h6 class="fw-bold mb-2">Lịch sử đánh giá sau tiêm (@Model.LichSuDanhGia.Count)</h6>
+            @if (Model.LichSuDanhGia.Count == 0)
+            {
+                <div class="text-muted small">Chưa có lần đánh giá nào được ghi nhận.</div>
+            }
+            @foreach (var dg in Model.LichSuDanhGia)
+            {
+                var isAbn = dg.TinhTrang == PostReactionStatuses.Abnormal;
+                <div class="border rounded p-2 mb-2 small @(isAbn ? "border-danger bg-danger-subtle" : "bg-light")">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong>@dg.ThoiDiemDanhGia.ToString("dd/MM/yyyy HH:mm") — @dg.NhietDoSauTiem.ToString("0.0") °C</strong>
+                        <span class="badge @(isAbn ? "bg-danger" : "bg-success")">@dg.TinhTrang @(dg.MucDoPhanUng != null ? $"({dg.MucDoPhanUng})" : "")</span>
+                    </div>
+                    <div class="mt-1">ĐD: @dg.TenDieuDuong</div>
+                    @if (!string.IsNullOrWhiteSpace(dg.DauHieuViTriTiem))
+                    {
+                        <div>Vị trí tiêm: @dg.DauHieuViTriTiem</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(dg.DauHieuToanThan))
+                    {
+                        <div>Toàn thân: @dg.DauHieuToanThan</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(dg.BienPhapXuTri))
+                    {
+                        <div><strong>Xử trí:</strong> @dg.BienPhapXuTri</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(dg.TenCoSoChuyenVien))
+                    {
+                        <div class="text-danger fw-semibold">Chuyển viện: @dg.TenCoSoChuyenVien (@dg.ThoiDiemChuyenVien?.ToString("dd/MM HH:mm"))</div>
+                    }
+                    @if (isAbn)
+                    {
+                        <div class="mt-1">
+                            <a asp-action="PrintEmergencyReport" asp-route-id="@dg.MaDanhGia" class="btn btn-outline-danger btn-sm py-0">In biên bản xử trí</a>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Cột phải: Ghi nhận đánh giá & Lập biên bản cấp cứu/chuyển viện -->
+    <div class="col-lg-7">
+        @if (!isTransferred)
+        {
+            <form asp-action="SaveEvaluation" method="post" class="card shadow-sm border-0 p-3 mb-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="MaHoSoTheoDoi" value="@info.MaHoSoTheoDoi" />
+
+                <h6 class="fw-bold mb-3">1. Ghi nhận kết quả theo dõi sau tiêm</h6>
+                <div class="row g-2 mb-2">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Thời điểm đánh giá *</label>
+                        <input type="datetime-local" name="ThoiDiemDanhGia" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Nhiệt độ (°C) *</label>
+                        <input type="number" step="0.1" name="NhietDoSauTiem" value="36.6" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Tình trạng *</label>
+                        <select name="TinhTrang" id="eval-status" class="form-select form-select-sm">
+                            <option value="@PostReactionStatuses.Normal">@PostReactionStatuses.Normal</option>
+                            <option value="@PostReactionStatuses.Abnormal">@PostReactionStatuses.Abnormal</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-md-6">
+                        <label class="form-label small mb-1">Dấu hiệu tại vị trí tiêm</label>
+                        <input type="text" name="DauHieuViTriTiem" class="form-control form-control-sm" placeholder="VD: Khô ráo, không sưng đỏ" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small mb-1">Dấu hiệu toàn thân</label>
+                        <input type="text" name="DauHieuToanThan" class="form-control form-control-sm" placeholder="VD: Tỉnh táo, chơi ngoan, bú tốt" />
+                    </div>
+                </div>
+
+                <div id="eval-abnormal-box" class="row g-2 mb-2 d-none">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold text-danger mb-1">Mức độ phản ứng *</label>
+                        <select name="MucDoPhanUng" class="form-select form-select-sm">
+                            @foreach (var lvl in ReactionSeverityLevels.All)
+                            {
+                                <option value="@lvl">@lvl</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label small fw-semibold text-danger mb-1">Biện pháp xử trí</label>
+                        <input type="text" name="BienPhapXuTri" class="form-control form-control-sm" placeholder="VD: Chườm ấm, lau mát, theo dõi thêm..." />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small mb-1">Ghi chú</label>
+                    <input type="text" name="GhiChu" class="form-control form-control-sm" />
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="KetThucTheoDoi" value="true" id="chk-complete"
+                               checked="@info.DaDuThoiGianToiThieu" />
+                        <label class="form-check-label small fw-semibold" for="chk-complete">
+                            Kết thúc theo dõi (chỉ hợp lệ khi đủ 30 phút &amp; bình thường)
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm fw-semibold">Lưu đánh giá</button>
+                </div>
+            </form>
+
+            <form asp-action="CreateEmergencyReport" method="post" class="card shadow-sm border-danger p-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="MaHoSoTheoDoi" value="@info.MaHoSoTheoDoi" />
+
+                <h6 class="fw-bold text-danger mb-3">2. Lập biên bản Cấp cứu / Chuyển viện</h6>
+                <div class="row g-2 mb-2">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Thời điểm phát hiện *</label>
+                        <input type="datetime-local" name="ThoiDiemDanhGia" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Nhiệt độ (°C) *</label>
+                        <input type="number" step="0.1" name="NhietDoSauTiem" value="38.2" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Mức độ phản ứng *</label>
+                        <select name="MucDoPhanUng" class="form-select form-select-sm" required>
+                            @foreach (var lvl in ReactionSeverityLevels.All)
+                            {
+                                <option value="@lvl">@lvl</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-md-6">
+                        <label class="form-label small mb-1">Dấu hiệu tại vết tiêm</label>
+                        <input type="text" name="DauHieuViTriTiem" class="form-control form-control-sm" placeholder="Sưng đỏ, phù nề..." />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold mb-1">Triệu chứng toàn thân *</label>
+                        <input type="text" name="DauHieuToanThan" class="form-control form-control-sm" placeholder="Nổi mề đay, khó thở, quấy khóc..." required />
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1">Biện pháp cấp cứu / xử trí đã thực hiện *</label>
+                    <textarea name="BienPhapXuTri" rows="2" class="form-control form-control-sm" placeholder="Adrenaline, thở oxy, hạ sốt..." required></textarea>
+                </div>
+
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="ChuyenVien" value="true" id="chk-transfer" />
+                    <label class="form-check-label small fw-semibold text-danger" for="chk-transfer">
+                        Chuyển viện lên cơ sở tuyến trên
+                    </label>
+                </div>
+
+                <div id="transfer-box" class="row g-2 mb-2 d-none">
+                    <div class="col-md-7">
+                        <label class="form-label small mb-1">Bệnh viện tiếp nhận *</label>
+                        <select name="MaCoSoChuyenVien" class="form-select form-select-sm">
+                            <option value="">-- Chọn cơ sở tiếp nhận --</option>
+                            @foreach (var f in facilities)
+                            {
+                                <option value="@f.MaCoSo">@f.TenCoSo (@f.LoaiCoSo)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small mb-1">Thời điểm chuyển viện</label>
+                        <input type="datetime-local" name="ThoiDiemChuyenVien" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" class="form-control form-control-sm" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small mb-1">Ghi chú thêm</label>
+                    <input type="text" name="GhiChu" class="form-control form-control-sm" />
+                </div>
+
+                <div class="text-end">
+                    <button type="submit" class="btn btn-danger btn-sm fw-semibold">Lưu &amp; Xem bản in Biên bản</button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <div class="alert alert-danger">
+                Hồ sơ này đã được xử trí <strong>Chuyển viện</strong>. Vui lòng xem hoặc in lại biên bản ở cột bên trái.
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const evalStatus = document.getElementById("eval-status");
+            const abnBox = document.getElementById("eval-abnormal-box");
+            const chkComplete = document.getElementById("chk-complete");
+            evalStatus?.addEventListener("change", () => {
+                const isAbn = evalStatus.value === "@Html.Raw(PostReactionStatuses.Abnormal)";
+                abnBox?.classList.toggle("d-none", !isAbn);
+                if (isAbn && chkComplete) chkComplete.checked = false;
+            });
+
+            const chkTransfer = document.getElementById("chk-transfer");
+            const transferBox = document.getElementById("transfer-box");
+            chkTransfer?.addEventListener("change", () => {
+                transferBox?.classList.toggle("d-none", !chkTransfer.checked);
+            });
+
+            const badge = document.getElementById("countdown-badge");
+            if (badge && badge.dataset.targetIso) {
+                const target = new Date(badge.dataset.targetIso);
+                const tick = () => {
+                    const diffSec = Math.floor((target - new Date()) / 1000);
+                    if (diffSec <= 0) {
+                        badge.textContent = "Đã đủ 30 phút theo dõi tối thiểu";
+                        badge.className = "small fw-bold mt-1 text-success";
+                        return;
+                    }
+                    const m = Math.floor(diffSec / 60);
+                    const s = diffSec % 60;
+                    badge.textContent = `Còn ${m} phút ${s.toString().padStart(2, "0")} giây để đủ 30 phút`;
+                };
+                if ("@info.TrangThai" !== "@Html.Raw(VaccinationRecordStatuses.MonitoringCompleted)" && !@isTransferred.ToString().ToLowerInvariant()) {
+                    tick();
+                    setInterval(tick, 1000);
+                }
+            }
+        })();
+    </script>
+}
