@@ -6,7 +6,7 @@ using WebsiteTCMR.Shared.DTOs.Clinical;
 
 namespace WebsiteTCMR.Web.Controllers;
 
-[Authorize(Roles = Roles.DieuDuong + "," + Roles.Admin)]
+[Authorize(Roles = Roles.DieuDuong)]
 public class PostVaccinationController : ClinicalControllerBase
 {
     private readonly IPostVaccinationService _postService;

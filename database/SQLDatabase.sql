@@ -426,14 +426,15 @@ CREATE TABLE tbGiayChungNhanTiemChung (
 GO
 
 -- ============================================================================
--- 1. tbVaiTro (6 vai trò chuẩn theo đặc tả hệ thống)
+-- 1. tbVaiTro (7 vai trò nội bộ/công khai theo đặc tả hệ thống)
 -- ============================================================================
 INSERT INTO tbVaiTro (MaVaiTro, TenVaiTro, MoTa, TrangThai) VALUES
-('VT_ADMIN',     N'Quản trị viên',        N'Quản lý tài khoản, phân quyền, danh mục và báo cáo thống kê toàn hệ thống', N'Hoạt động'),
+('VT_ADMIN',     N'Quản trị viên',        N'Quản lý danh sách người dùng, tài khoản và phân quyền vai trò',              N'Hoạt động'),
 ('VT_LETAN',     N'Lễ tân',               N'Tiếp nhận, quản lý lịch hẹn, hồ sơ hành chính và thu phí dịch vụ',        N'Hoạt động'),
 ('VT_BSSANGLOC', N'Bác sĩ khám sàng lọc', N'Khám lâm sàng, đánh giá sức khỏe và chỉ định vắc-xin trước tiêm',        N'Hoạt động'),
 ('VT_BSTIEM',    N'Bác sĩ tiêm',          N'Thực hiện tiêm chủng, ghi nhận lô vắc-xin và quản lý tồn kho phòng tiêm',   N'Hoạt động'),
 ('VT_DIEUDUONG', N'Điều dưỡng',           N'Theo dõi 30 phút sau tiêm, xử trí phản ứng và cấp giấy chứng nhận',         N'Hoạt động'),
+('VT_QUANLYDM',  N'Quản lý danh mục',     N'Quản trị cơ sở, phòng khám, khung giờ, danh mục vắc-xin và tồn kho',    N'Hoạt động'),
 ('VT_PHUHUYNH',  N'Phụ huynh',            N'Đăng ký lịch hẹn trực tuyến, quản lý hồ sơ con và tra cứu lịch sử tiêm',    N'Hoạt động');
 GO
 
