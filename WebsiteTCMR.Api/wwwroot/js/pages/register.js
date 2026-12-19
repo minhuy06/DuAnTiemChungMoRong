@@ -1,7 +1,9 @@
 ﻿import { apiFetch } from "../apiClient.js";
-import { renderNavbar } from "../components/navbar.js";
+import { ROUTES } from "../config.js";
+import { renderNavbar, renderFooter } from "../components/navbar.js";
 
 renderNavbar();
+renderFooter();
 
 const form = document.getElementById("register-form");
 const alertBox = document.getElementById("reg-alert");
@@ -34,5 +36,5 @@ form.addEventListener("submit", async (e) => {
 
     alertBox.className = "alert alert-success py-2 small";
     alertBox.textContent = "Đăng ký thành công! Đang chuyển sang trang đăng nhập...";
-    setTimeout(() => (window.location.href = "/login.html"), 1500);
+    setTimeout(() => (window.location.href = ROUTES.login), 1500);
 });

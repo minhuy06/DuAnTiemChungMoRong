@@ -1,7 +1,9 @@
 ﻿import { apiFetch, saveAuthSession } from "../apiClient.js";
-import { renderNavbar } from "../components/navbar.js";
+import { ROUTES } from "../config.js";
+import { renderNavbar, renderFooter } from "../components/navbar.js";
 
 renderNavbar();
+renderFooter();
 
 const form = document.getElementById("login-form");
 const alertBox = document.getElementById("login-alert");
@@ -36,5 +38,5 @@ form.addEventListener("submit", async (e) => {
     }
 
     saveAuthSession(body.data);
-    window.location.href = "/profile.html";
+    window.location.href = ROUTES.appointments;
 });

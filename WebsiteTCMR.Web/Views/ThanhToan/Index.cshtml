@@ -1,0 +1,114 @@
+@model List<WebsiteTCMR.Shared.DTOs.Reception.InvoiceListItemDto>
+@using WebsiteTCMR.Web.Models
+@{
+    ViewData["Title"] = "Thanh toán hóa đơn";
+    var pager = (PagerViewModel)ViewBag.Pager;
+}
+
+<div class="tcmr-page-header">
+    <div>
+        <h4>Thanh toán hóa đơn</h4>
+        <p class="tcmr-subtitle">Xác nhận thu phí dịch vụ và in biên lai / hóa đơn</p>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success py-2 small">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger py-2 small">@TempData["ErrorMessage"]</div>
+}
+
+<form method="get" class="tcmr-card tcmr-filter p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Trạng thái</label>
+            <select name="trangThai" class="form-select form-select-sm">
+                <option value="">-- Tất cả --</option>
+                @foreach (var st in new[] { "Chưa thanh toán", "Đã thanh toán", "Miễn phí", "Đã hủy" })
+                {
+                    if ((string?)ViewBag.TrangThai == st)
+                    {
+                        <option value="@st" selected>@st</option>
+                    }
+                    else
+                    {
+                        <option value="@st">@st</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold mb-1">Từ khóa</label>
+            <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control form-control-sm" placeholder="Mã HĐ, biên lai, tên trẻ, SĐT..." />
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Lọc</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Xóa</a>
+        </div>
+    </div>
+</form>
+
+<div class="tcmr-section-head">
+    <h5>Danh sách hóa đơn <span class="tcmr-count">@pager.TotalItems</span></h5>
+</div>
+
+<div class="tcmr-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 tcmr-table">
+            <thead>
+                <tr>
+                    <th>Mã HĐ</th>
+                    <th>Trẻ / Phụ huynh</th>
+                    <th>Vắc-xin</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="6">
+                        <div class="tcmr-empty border-0 shadow-none py-5">
+                            <div class="tcmr-empty-title">Không có hóa đơn</div>
+                            <p class="mb-0 small">Hóa đơn phát sinh sau tiếp nhận sẽ hiện tại đây.</p>
+                        </div>
+                    </td>
+                </tr>
+            }
+            else
+            {
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.MaHoaDon</td>
+                        <td>
+                            <div class="fw-semibold">@item.TenTre</div>
+                            <div class="small text-muted">@item.TenPhuHuynh · @item.SdtPhuHuynh</div>
+                        </td>
+                        <td>@item.TenVacXin</td>
+                        <td class="fw-semibold text-nowrap">@item.TongTien.ToString("N0") đ</td>
+                        <td><partial name="_StatusBadge" model="item.TrangThai" /></td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@item.MaHoaDon" class="btn btn-outline-primary btn-sm">Chi tiết</a>
+                            @if (item.CoTheThanhToan)
+                            {
+                                <a asp-action="Details" asp-route-id="@item.MaHoaDon" class="btn btn-primary btn-sm">Thu tiền</a>
+                            }
+                            else if (item.TrangThai is "Đã thanh toán" or "Miễn phí")
+                            {
+                                <a asp-action="Print" asp-route-id="@item.MaHoaDon" class="btn btn-outline-secondary btn-sm">In</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pager" model="pager" />
+</div>

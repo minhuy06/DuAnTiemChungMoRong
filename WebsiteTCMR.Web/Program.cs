@@ -4,6 +4,7 @@ using WebsiteTCMR.Data.Context;
 using WebsiteTCMR.Data.Services.AdminUser;
 using WebsiteTCMR.Data.Services.Auth;
 using WebsiteTCMR.Data.Services.Clinical;
+using WebsiteTCMR.Data.Services.Reception;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,12 +21,18 @@ builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 // --- [2] Trương Văn Chiến (Catalog, Vaccine, Batch Inventory) ---
 
 // --- [3] Phạm Duy Hưng (Child Profile, Booking, Reception, Billing) ---
+builder.Services.AddScoped<IReceptionAppointmentService, ReceptionAppointmentService>();
+builder.Services.AddScoped<IReceptionService, ReceptionService>();
+builder.Services.AddScoped<IBillingService, BillingService>();
+builder.Services.AddScoped<IGuardianService, GuardianService>();
+builder.Services.AddScoped<IReceptionReportService, ReceptionReportService>();
 
 // --- [4] Võ Quốc Khánh (Screening, Injection, Post-Vaccination, Certificate) ---
 builder.Services.AddScoped<IScreeningSuggestionService, ScreeningSuggestionService>();
 builder.Services.AddScoped<IScreeningService, ScreeningService>();
 builder.Services.AddScoped<IInjectionService, InjectionService>();
 builder.Services.AddScoped<IPostVaccinationService, PostVaccinationService>();
+
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
