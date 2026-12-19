@@ -1,8 +1,8 @@
+using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
-using System.Text;
 using WebsiteTCMR.Api.Services;
 using WebsiteTCMR.Data.Context;
 using WebsiteTCMR.Data.Services.Appointments;

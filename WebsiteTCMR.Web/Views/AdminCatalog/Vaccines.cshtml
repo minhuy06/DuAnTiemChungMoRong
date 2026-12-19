@@ -1,0 +1,6 @@
+﻿@model IEnumerable<WebsiteTCMR.Data.Entities.TbDanhMucVacXin>
+@{ ViewData["Title"] = "Danh mục vắc-xin"; }
+<div class="d-flex justify-content-between mb-3"><h2>Danh mục vắc-xin</h2><a class="btn btn-primary" asp-action="VaccineCreate">Thêm vắc-xin</a></div>
+<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Mã</th><th>Tên vắc-xin</th><th>Nhóm</th><th>Nhà sản xuất</th><th>Độ tuổi</th><th>Số mũi</th><th>Đơn giá</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+@foreach(var x in Model){<tr><td>@x.MaVacXin</td><td>@x.TenVacXin</td><td>@x.NhomChuongTrinh</td><td>@x.NhaSanXuat</td><td>@x.DoTuoiChiDinh</td><td>@x.SoMuiCoBan</td><td>@x.DonGia.ToString("N0") đ</td><td>@x.TrangThai</td><td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" asp-action="VaccineEdit" asp-route-id="@x.MaVacXin">Sửa</a><form class="d-inline" method="post" asp-action="VaccineDeactivate" asp-route-id="@x.MaVacXin"><button class="btn btn-sm btn-outline-warning">Ngừng</button></form></td></tr>}
+</tbody></table></div>

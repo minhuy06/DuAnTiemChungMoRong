@@ -1,0 +1,12 @@
+﻿@model WebsiteTCMR.Data.Entities.TbCoSoYte
+@{ ViewData["Title"] = string.IsNullOrEmpty(Model.MaCoSo) ? "Thêm cơ sở" : "Cập nhật cơ sở"; var edit = !string.IsNullOrEmpty(Model.MaCoSo); }
+<h2>@ViewData["Title"]</h2><form method="post" asp-action="@(edit ? "FacilityEdit" : "FacilityCreate")" asp-route-id="@Model.MaCoSo">
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3"><label asp-for="MaCoSo" class="form-label">Mã cơ sở</label><input asp-for="MaCoSo" class="form-control" readonly="@(edit)" required /></div>
+<div class="mb-3"><label asp-for="TenCoSo" class="form-label">Tên cơ sở</label><input asp-for="TenCoSo" class="form-control" required /></div>
+<div class="mb-3"><label asp-for="LoaiCoSo" class="form-label">Loại cơ sở</label><input asp-for="LoaiCoSo" class="form-control" required /></div>
+<div class="mb-3"><label asp-for="DiaChi" class="form-label">Địa chỉ</label><input asp-for="DiaChi" class="form-control" /></div>
+<div class="mb-3"><label asp-for="Sdt" class="form-label">Số điện thoại</label><input asp-for="Sdt" class="form-control" /></div>
+<div class="mb-3"><label asp-for="GioLamViec" class="form-label">Giờ làm việc</label><input asp-for="GioLamViec" class="form-control" /></div>
+<button class="btn btn-primary">Lưu</button> <a class="btn btn-secondary" asp-action="Facilities">Quay lại</a>
+</form>

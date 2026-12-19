@@ -13,8 +13,6 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("MainDb")));
 
-// VÙNG ĐĂNG KÝ DI SERVICE
-// --- [1] Võ Minh Huy (Auth, Users, Admin Config, ML) ---
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 
@@ -32,7 +30,6 @@ builder.Services.AddScoped<IScreeningSuggestionService, ScreeningSuggestionServi
 builder.Services.AddScoped<IScreeningService, ScreeningService>();
 builder.Services.AddScoped<IInjectionService, InjectionService>();
 builder.Services.AddScoped<IPostVaccinationService, PostVaccinationService>();
-
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>

@@ -1,0 +1,8 @@
+﻿@model IEnumerable<WebsiteTCMR.Data.Entities.TbCoSoYte>
+@{ ViewData["Title"] = "Cơ sở y tế"; }
+<div class="d-flex justify-content-between align-items-center mb-3"><h2>Cơ sở y tế</h2><a class="btn btn-primary" asp-action="FacilityCreate">Thêm cơ sở</a></div>
+@if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+<div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Mã</th><th>Tên cơ sở</th><th>Loại</th><th>Địa chỉ</th><th>Điện thoại</th><th>Giờ làm việc</th><th></th></tr></thead><tbody>
+@foreach (var x in Model) { <tr><td>@x.MaCoSo</td><td>@x.TenCoSo</td><td>@x.LoaiCoSo</td><td>@x.DiaChi</td><td>@x.Sdt</td><td>@x.GioLamViec</td><td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" asp-action="FacilityEdit" asp-route-id="@x.MaCoSo">Sửa</a> <form class="d-inline" asp-action="FacilityDelete" asp-route-id="@x.MaCoSo" method="post" onsubmit="return confirm('Xóa cơ sở này?')"><button class="btn btn-sm btn-outline-danger">Xóa</button></form></td></tr> }
+</tbody></table></div>

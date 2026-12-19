@@ -1,0 +1,6 @@
+﻿@model IEnumerable<WebsiteTCMR.Data.Entities.TbDanhMucPhongKham>
+@{ ViewData["Title"] = "Phòng khám"; }
+<div class="d-flex justify-content-between mb-3"><h2>Danh mục phòng khám</h2><a class="btn btn-primary" asp-action="RoomCreate">Thêm phòng</a></div>
+<table class="table table-striped"><thead><tr><th>Mã phòng</th><th>Cơ sở</th><th>Tên phòng</th><th>Phân loại</th><th>Sức chứa/ca</th><th>Vị trí</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+@foreach(var x in Model){<tr><td>@x.MaPhong</td><td>@x.MaCoSoNavigation.TenCoSo</td><td>@x.TenPhong</td><td>@x.PhanLoaiPhong</td><td>@x.SucChuaMoiCa</td><td>@x.ViTriTang</td><td>@x.TrangThai</td><td><a class="btn btn-sm btn-outline-primary" asp-action="RoomEdit" asp-route-id="@x.MaPhong">Sửa</a><form class="d-inline" method="post" asp-action="RoomDelete" asp-route-id="@x.MaPhong"><button class="btn btn-sm btn-outline-danger">Xóa</button></form></td></tr>}
+</tbody></table>

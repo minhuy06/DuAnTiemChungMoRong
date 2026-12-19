@@ -1,0 +1,62 @@
+@{
+    ViewData["Title"] = "Tổng quan quản trị";
+    var expiring = Convert.ToInt32(ViewBag.Expiring ?? 0);
+    var inventory = Convert.ToInt32(ViewBag.Inventory ?? 0);
+}
+
+<div class="admin-dashboard">
+    <section class="admin-hero">
+        <div class="admin-hero-copy">
+            <span class="admin-eyebrow">TRUNG TÂM QUẢN LÝ TIÊM CHỦNG · ĐÀ NẴNG</span>
+            <h1>Trung tâm điều hành</h1>
+            <p>Theo dõi danh mục y tế, quản lý lô vắc-xin và kiểm soát tồn kho trên toàn hệ thống.</p>
+            <div class="admin-hero-actions">
+                <a class="btn btn-light" asp-action="Inventory">Mở quản lý kho <span aria-hidden="true">→</span></a>
+                <a class="admin-hero-link" asp-action="Reports">Xem báo cáo thống kê</a>
+            </div>
+        </div>
+        <div class="admin-hero-art" aria-hidden="true">
+            <div class="admin-art-circle admin-art-circle-one"></div>
+            <div class="admin-art-circle admin-art-circle-two"></div>
+            <div class="admin-art-card"><span>✚</span><small>VẮC-XIN<br />AN TOÀN</small></div>
+        </div>
+    </section>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">@success<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button></div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">@error<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button></div>
+    }
+
+    <div class="admin-section-heading">
+        <div><span class="admin-eyebrow">TỔNG QUAN HỆ THỐNG</span><h2>Các chỉ số chính</h2></div>
+        <span class="admin-updated"><span></span> Dữ liệu trực tiếp từ hệ thống</span>
+    </div>
+
+    <section class="admin-stats-grid" aria-label="Thống kê hệ thống">
+        <article class="admin-stat-card stat-blue"><div class="admin-stat-top"><span>Cơ sở y tế</span><span class="admin-stat-icon">⌂</span></div><strong>@ViewBag.Facilities</strong><small>Cơ sở trong hệ thống</small><a asp-action="Facilities">Xem danh sách <span>→</span></a></article>
+        <article class="admin-stat-card stat-teal"><div class="admin-stat-top"><span>Phòng khám</span><span class="admin-stat-icon">＋</span></div><strong>@ViewBag.Rooms</strong><small>Danh mục phòng khám</small><a asp-action="Rooms">Quản lý phòng khám <span>→</span></a></article>
+        <article class="admin-stat-card stat-violet"><div class="admin-stat-top"><span>Danh mục vắc-xin</span><span class="admin-stat-icon">✚</span></div><strong>@ViewBag.Vaccines</strong><small>Loại vắc-xin đã khai báo</small><a asp-action="Vaccines">Quản lý vắc-xin <span>→</span></a></article>
+        <article class="admin-stat-card stat-amber"><div class="admin-stat-top"><span>Lô vắc-xin</span><span class="admin-stat-icon">▤</span></div><strong>@ViewBag.Batches</strong><small>Tổng số lô đã tạo</small><a asp-action="Inventory">Xem các lô <span>→</span></a></article>
+        <article class="admin-stat-card stat-green"><div class="admin-stat-top"><span>Tổng tồn kho</span><span class="admin-stat-icon">▦</span></div><strong>@inventory.ToString("N0")</strong><small>Liều đang được ghi nhận</small><a asp-action="Inventory">Kiểm tra tồn kho <span>→</span></a></article>
+        <article class="admin-stat-card @(expiring > 0 ? "stat-red" : "stat-green")"><div class="admin-stat-top"><span>Cảnh báo hạn sử dụng</span><span class="admin-stat-icon">!</span></div><strong>@expiring</strong><small>Lô hết hạn hoặc hết hạn trong 90 ngày</small><a asp-action="Reports">Kiểm tra báo cáo <span>→</span></a></article>
+    </section>
+
+    <div class="admin-section-heading admin-module-heading">
+        <div><span class="admin-eyebrow">QUẢN TRỊ NGHIỆP VỤ</span><h2>Truy cập chức năng</h2><p>Chọn một phân hệ để xem, thêm mới hoặc cập nhật dữ liệu.</p></div>
+    </div>
+
+    <section class="admin-module-grid">
+        <a class="admin-module-card" asp-action="Facilities"><span class="admin-module-icon module-blue">⌂</span><span class="admin-module-content"><strong>Cơ sở y tế</strong><small>Cấu hình thông tin và danh sách cơ sở.</small><em>Quản lý cơ sở <b>→</b></em></span></a>
+        <a class="admin-module-card" asp-action="Rooms"><span class="admin-module-icon module-teal">▦</span><span class="admin-module-content"><strong>Danh mục phòng khám</strong><small>Thiết lập phòng khám thuộc các cơ sở.</small><em>Quản lý phòng khám <b>→</b></em></span></a>
+        <a class="admin-module-card" asp-action="TimeSlots"><span class="admin-module-icon module-violet">◷</span><span class="admin-module-content"><strong>Khung giờ đặt hẹn</strong><small>Cấu hình khung giờ và trạng thái hoạt động.</small><em>Quản lý khung giờ <b>→</b></em></span></a>
+        <a class="admin-module-card" asp-action="Vaccines"><span class="admin-module-icon module-pink">✚</span><span class="admin-module-content"><strong>Danh mục vắc-xin</strong><small>Thông tin, giá và trạng thái vắc-xin.</small><em>Quản lý vắc-xin <b>→</b></em></span></a>
+        <a class="admin-module-card" asp-action="Inventory"><span class="admin-module-icon module-amber">▤</span><span class="admin-module-content"><strong>Lô vắc-xin & tồn kho</strong><small>Quản lý lô, nhập xuất và số lượng tại cơ sở.</small><em>Mở quản lý kho <b>→</b></em></span></a>
+        <a class="admin-module-card admin-module-report" asp-action="Reports"><span class="admin-module-icon module-green">▥</span><span class="admin-module-content"><strong>Báo cáo & thống kê</strong><small>Tổng hợp tồn kho, lô và hạn sử dụng.</small><em>Xem báo cáo <b>→</b></em></span></a>
+    </section>
+
+    <div class="admin-note"><span class="admin-note-icon">i</span><div><strong>Lưu ý quản trị</strong><p>Kiểm tra các lô gần hết hạn định kỳ. Chỉ thực hiện nhập hoặc xuất kho sau khi xác nhận đúng cơ sở, số lô và số lượng giao dịch.</p></div></div>
+</div>

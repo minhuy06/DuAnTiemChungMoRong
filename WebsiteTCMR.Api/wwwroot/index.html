@@ -1,46 +1,115 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cổng Thông tin Tiêm chủng Trẻ em TP. Đà Nẵng</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="/css/base.css" rel="stylesheet" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tiêm chủng Đà Nẵng</title>
+    <link rel="stylesheet" href="/css/public.css">
 </head>
 <body>
-    <div id="app-navbar"></div>
 
-    <main class="container tcmr-main py-5 text-center">
-        <h2 class="fw-bold text-primary mb-2">Cổng Thông tin Tiêm chủng Mở rộng &amp; Dịch vụ cho Trẻ em</h2>
-        <p class="text-muted mb-4">Tra cứu danh mục vắc-xin, đặt lịch hẹn trực tuyến và theo dõi sổ tiêm chủng điện tử tại TP. Đà Nẵng</p>
-        <div class="d-flex justify-content-center flex-wrap gap-2">
-            <a href="/login.html" id="cta-login" class="btn btn-primary px-4">Đăng nhập Phụ huynh</a>
-            <a href="/register.html" id="cta-register" class="btn btn-outline-primary px-4">Đăng ký tài khoản</a>
-            <a href="/appointments.html" id="cta-appointments" class="btn btn-primary px-4 d-none">Lịch hẹn</a>
-            <a href="/children.html" id="cta-children" class="btn btn-outline-primary px-4 d-none">Hồ sơ trẻ</a>
-            <a href="/immunization-history.html" id="cta-history" class="btn btn-success px-4 d-none">Sổ tiêm chủng của trẻ</a>
-            <a href="/profile.html" id="cta-profile" class="btn btn-outline-secondary px-4 d-none">Hồ sơ cá nhân</a>
-            <a href="/verify-certificate.html" class="btn btn-outline-secondary px-4">Xác thực mã QR chứng nhận</a>
+    <header class="topbar">
+        <div class="wrap nav">
+            <a class="brand" href="/">TCMR ĐÀ NẴNG</a>
+
+            <nav>
+                <a href="#vaccines">Tra cứu vắc-xin</a>
+                <a href="#facilities">Cơ sở tiêm chủng</a>
+                <a href="#time-slots">Khung giờ</a>
+                <a href="#guides">Cẩm nang y tế</a>
+                <a href="/appointments.html">Lịch hẹn</a>
+                <a href="/children.html">Hồ sơ trẻ</a>
+                <a href="/immunization-history.html">Sổ tiêm</a>
+                <a href="/verify-certificate.html">Xác thực QR</a>
+
+                <div class="nav-auth" id="navAuth"></div>
+            </nav>
         </div>
+    </header>
+
+    <section class="hero">
+        <div class="wrap">
+            <span class="eyebrow">HỆ THỐNG TIÊM CHỦNG MỞ RỘNG</span>
+            <h1>Chủ động bảo vệ sức khỏe<br>cho trẻ em</h1>
+            <p>Tra cứu thông tin vắc-xin, cơ sở tiêm chủng và kiến thức cần biết trước – trong – sau tiêm.</p>
+            <a class="button" href="#vaccines">Tra cứu vắc-xin</a>
+        </div>
+    </section>
+
+    <main class="wrap">
+
+        <section id="vaccines" class="section">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">DANH MỤC</span>
+                    <h2>Tra cứu vắc-xin</h2>
+                </div>
+                <p>Tra cứu theo tên, độ tuổi, chương trình và mức giá.</p>
+            </div>
+
+            <div class="filters">
+                <input id="keyword" placeholder="Nhập tên vắc-xin hoặc nhà sản xuất">
+                <input id="age" placeholder="Độ tuổi (ví dụ: 2 tháng)">
+                <select id="group">
+                    <option value="">Tất cả chương trình</option>
+                    <option>TCMR</option>
+                    <option>Dịch vụ</option>
+                </select>
+                <input id="minPrice" type="number" min="0" placeholder="Giá từ">
+                <input id="maxPrice" type="number" min="0" placeholder="Giá đến">
+                <button id="searchVaccines" class="button">Tìm kiếm</button>
+            </div>
+
+            <div id="vaccineResults" class="cards">
+                <p class="muted">Đang tải dữ liệu...</p>
+            </div>
+        </section>
+
+        <section id="facilities" class="section">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">MẠNG LƯỚI Y TẾ</span>
+                    <h2>Cơ sở tiêm chủng</h2>
+                </div>
+            </div>
+            <div id="facilityResults" class="cards"></div>
+        </section>
+
+        <section id="time-slots" class="section">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">LỊCH HOẠT ĐỘNG</span>
+                    <h2>Khung giờ tiếp nhận</h2>
+                </div>
+                <p>Khung giờ đang được cơ sở cấu hình.</p>
+            </div>
+            <div id="timeSlotResults" class="cards"></div>
+        </section>
+
+        <section id="guides" class="section">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">KIẾN THỨC SỨC KHỎE</span>
+                    <h2>Cẩm nang y tế</h2>
+                </div>
+            </div>
+            <div id="guideResults" class="cards"></div>
+            <p class="note">
+                Nội dung cẩm nang đang là dữ liệu mẫu. Vui lòng tham khảo tư vấn
+                của nhân viên y tế; nội dung này không thay thế hướng dẫn chuyên môn.
+            </p>
+        </section>
+
     </main>
 
-    <div id="app-footer"></div>
+    <footer>
+        <div class="wrap">
+            © 2026 Hệ thống Quản lý Tiêm chủng Mở rộng & Dịch vụ cho Trẻ em – Đà Nẵng
+        </div>
+    </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script type="module">
-        import { renderNavbar, renderFooter } from "/js/components/navbar.js";
-        import { getCurrentUser } from "/js/apiClient.js";
+    <script type="module" src="/js/public.js"></script>
 
-        renderNavbar();
-        renderFooter();
-        if (getCurrentUser()) {
-            document.getElementById("cta-login").classList.add("d-none");
-            document.getElementById("cta-register").classList.add("d-none");
-            document.getElementById("cta-history").classList.remove("d-none");
-            document.getElementById("cta-appointments").classList.remove("d-none");
-            document.getElementById("cta-children").classList.remove("d-none");
-            document.getElementById("cta-profile").classList.remove("d-none");
-        }
-    </script>
 </body>
 </html>
