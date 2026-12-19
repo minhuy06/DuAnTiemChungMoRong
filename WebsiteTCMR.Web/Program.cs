@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using WebsiteTCMR.Data.Context;
 using WebsiteTCMR.Data.Services.AdminUser;
 using WebsiteTCMR.Data.Services.Auth;
+using WebsiteTCMR.Data.Services.Children;
 using WebsiteTCMR.Data.Services.Clinical;
 using WebsiteTCMR.Data.Services.Reception;
 using WebsiteTCMR.ML;
@@ -18,6 +19,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAdminUserService, AdminUserService>();
+builder.Services.AddScoped<IChildVerificationService, ChildVerificationService>();
 
 // --- [2] Trương Văn Chiến (Catalog, Vaccine, Batch Inventory) ---
 

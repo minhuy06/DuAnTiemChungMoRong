@@ -430,17 +430,25 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.MaKhachHang)
                 .HasMaxLength(30)
                 .IsUnicode(false);
+            entity.Property(e => e.MaNhanSuXacMinh)
+                .HasMaxLength(30)
+                .IsUnicode(false);
             entity.Property(e => e.NgayTao).HasDefaultValueSql("(sysdatetime())", "DF_tbHoSoTre_NgayTao");
             entity.Property(e => e.QuanHeVoiTre).HasMaxLength(50);
             entity.Property(e => e.TienSuDiUng).HasMaxLength(500);
             entity.Property(e => e.TrangThai)
                 .HasMaxLength(30)
-                .HasDefaultValue("Đã xác minh", "DF_tbHoSoTre_TrangThai");
+                .HasDefaultValue("Chưa xác minh", "DF_tbHoSoTre_TrangThai");
 
             entity.HasOne(d => d.MaKhachHangNavigation).WithMany(p => p.TbHoSoTre)
                 .HasForeignKey(d => d.MaKhachHang)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_tbHoSoTre_tbKhachHangPhuHuynh");
+
+            entity.HasOne(d => d.MaNhanSuXacMinhNavigation).WithMany(p => p.TbHoSoTreXacMinh)
+                .HasForeignKey(d => d.MaNhanSuXacMinh)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_tbHoSoTre_tbNhanSuYTe_XacMinh");
         });
 
         modelBuilder.Entity<TbHoaDonThanhToan>(entity =>

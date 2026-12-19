@@ -140,6 +140,7 @@ Cả nhóm thống nhất sử dụng `(localdb)\MSSQLLocalDB` với **Windows A
 1. Mở **SQL Server Management Studio (SSMS)** hoặc **SQL Server Object Explorer** trong Visual Studio.
 2. Kết nối tới Server: `(localdb)\MSSQLLocalDB` (Authentication: `Windows Authentication`).
 3. Mở và thực thi tệp `database/SQLDatabase.sql` để tạo CSDL `QL_TiemChungTreEm_DaNang` cùng 21 bảng và dữ liệu mẫu.
+4. Nếu CSDL đã được tạo trước đó, chạy tiếp `database/04_XacMinhHoSoTre.sql` để thêm thông tin người/thời điểm xác minh và đặt mặc định hồ sơ trẻ mới là **Chưa xác minh**. Nếu vừa tạo CSDL từ `SQLDatabase.sql` bản hiện tại thì không cần chạy lại script này.
 
 ### Bước 3: Cấu hình khóa bảo mật (User Secrets cho JWT)
 Không ghi cứng `Jwt:SecretKey` vào `appsettings.json`. Chạy lệnh sau tại thư mục gốc Solution:

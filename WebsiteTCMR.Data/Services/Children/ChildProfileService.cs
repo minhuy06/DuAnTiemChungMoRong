@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using WebsiteTCMR.Data.Context;
 using WebsiteTCMR.Data.Entities;
 using WebsiteTCMR.Data.Services.Common;
+using WebsiteTCMR.Shared.Constants;
 using WebsiteTCMR.Shared.DTOs.Children;
 
 namespace WebsiteTCMR.Data.Services.Children;
@@ -77,7 +78,7 @@ public class ChildProfileService : IChildProfileService
             QuanHeVoiTre = dto.QuanHeVoiTre.Trim(),
             MaDinhDanh = maDinhDanh,
             TienSuDiUng = NormalizeOptional(dto.TienSuDiUng),
-            TrangThai = "Chưa xác minh",
+            TrangThai = ChildProfileStatuses.PendingVerification,
             NgayTao = DateTime.Now
         };
 
@@ -110,12 +111,29 @@ public class ChildProfileService : IChildProfileService
             return ServiceResult<ChildProfileDto>.Conflict("Mã định danh này đã được dùng cho hồ sơ trẻ khác.");
         }
 
-        entity.HoTen = dto.HoTen.Trim();
-        entity.NgaySinh = DateOnly.FromDateTime(dto.NgaySinh);
-        entity.GioiTinh = NormalizeGender(dto.GioiTinh);
-        entity.QuanHeVoiTre = dto.QuanHeVoiTre.Trim();
+        var hoTen = dto.HoTen.Trim();
+        var ngaySinh = DateOnly.FromDateTime(dto.NgaySinh);
+        var gioiTinh = NormalizeGender(dto.GioiTinh);
+        var quanHe = dto.QuanHeVoiTre.Trim();
+        var identityChanged = entity.HoTen != hoTen ||
+                              entity.NgaySinh != ngaySinh ||
+                              entity.GioiTinh != gioiTinh ||
+                              entity.QuanHeVoiTre != quanHe ||
+                              entity.MaDinhDanh != maDinhDanh;
+
+        entity.HoTen = hoTen;
+        entity.NgaySinh = ngaySinh;
+        entity.GioiTinh = gioiTinh;
+        entity.QuanHeVoiTre = quanHe;
         entity.MaDinhDanh = maDinhDanh;
         entity.TienSuDiUng = NormalizeOptional(dto.TienSuDiUng);
+
+        if (identityChanged && entity.TrangThai == ChildProfileStatuses.Verified)
+        {
+            entity.TrangThai = ChildProfileStatuses.PendingVerification;
+            entity.MaNhanSuXacMinh = null;
+            entity.ThoiDiemXacMinh = null;
+        }
 
         await _db.SaveChangesAsync();
         return ServiceResult<ChildProfileDto>.Ok(MapToDto(entity), "Cập nhật hồ sơ trẻ thành công.");
