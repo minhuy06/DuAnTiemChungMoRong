@@ -186,4 +186,3 @@ public class ReceptionGuardianDto
 
     public string TrangThaiTaiKhoan { get; set; } = string.Empty;
 }
-

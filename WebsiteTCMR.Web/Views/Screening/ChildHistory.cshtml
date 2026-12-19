@@ -1,0 +1,156 @@
+@model List<WebsiteTCMR.Shared.DTOs.Clinical.ChildClinicalHistoryDto>
+@using WebsiteTCMR.Shared.DTOs.Clinical
+@using WebsiteTCMR.Shared.Utilities
+@{
+    ViewData["Title"] = "Tra cứu hồ sơ và lịch sử tiêm chủng";
+    var selected = ViewBag.SelectedChild as ChildClinicalHistoryDto;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h4 class="fw-bold text-primary mb-0">Tra cứu hồ sơ &amp; Lịch sử tiêm chủng trẻ em</h4>
+        <small class="text-muted">Xem tiền sử dị ứng, các mũi vắc-xin đã tiêm và phản ứng sau tiêm trước đó</small>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">&larr; Về danh sách chờ khám</a>
+</div>
+
+<form method="get" class="card shadow-sm border-0 p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-9">
+            <label class="form-label small fw-semibold mb-1">Tìm theo Mã trẻ, Mã định danh, Họ tên trẻ hoặc SĐT/Tên phụ huynh</label>
+            <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control form-control-sm" placeholder="Ví dụ: TRE01, Nguyễn Minh Khôi, 0914200001..." />
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Tra cứu</button>
+            <a asp-action="ChildHistory" class="btn btn-outline-secondary btn-sm">Xóa</a>
+        </div>
+    </div>
+</form>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger py-2 small">@TempData["ErrorMessage"]</div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-semibold">Kết quả tìm kiếm (@Model.Count)</div>
+            <div class="list-group list-group-flush">
+                @if (Model.Count == 0)
+                {
+                    <div class="list-group-item text-center text-muted py-4">Không tìm thấy hồ sơ trẻ phù hợp.</div>
+                }
+                @foreach (var c in Model)
+                {
+                    var isActive = selected?.MaHoSoTre == c.MaHoSoTre;
+                    <a asp-action="ChildHistory" asp-route-keyword="@ViewBag.Keyword" asp-route-maHoSoTre="@c.MaHoSoTre"
+                       class="list-group-item list-group-item-action @(isActive ? "active" : "")">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>@c.HoTen</strong>
+                            <span class="badge @(isActive ? "bg-light text-dark" : "bg-primary-subtle text-primary")">@c.MuiDaTiem.Count mũi</span>
+                        </div>
+                        <small class="@(isActive ? "text-white-50" : "text-muted")">
+                            @c.MaHoSoTre • @c.NgaySinh.ToString("dd/MM/yyyy") • PH: @c.TenPhuHuynh (@c.SdtPhuHuynh)
+                        </small>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        @if (selected == null)
+        {
+            <div class="card shadow-sm border-0 p-4 text-center text-muted">
+                Chọn một hồ sơ trẻ bên trái để xem chi tiết tiền sử bệnh lý và lịch sử tiêm chủng.
+            </div>
+        }
+        else
+        {
+            <div class="card shadow-sm border-0 p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h5 class="fw-bold mb-0">@selected.HoTen <small class="text-muted fw-normal">(@selected.MaHoSoTre)</small></h5>
+                        <small class="text-muted">
+                            @ClinicalStatusMapper.FormatAgeDisplay(selected.NgaySinh) • Sinh: @selected.NgaySinh.ToString("dd/MM/yyyy") • Giới tính: @(selected.GioiTinh ?? "Chưa rõ")
+                        </small>
+                    </div>
+                    <span class="badge bg-info text-dark">@selected.TrangThai</span>
+                </div>
+                <div class="row small g-2">
+                    <div class="col-md-6"><strong>Mã định danh:</strong> @(selected.MaDinhDanh ?? "Chưa có")</div>
+                    <div class="col-md-6"><strong>Người giám hộ:</strong> @selected.TenPhuHuynh (@selected.QuanHeVoiTre) - @selected.SdtPhuHuynh</div>
+                    <div class="col-12"><strong>Địa chỉ:</strong> @(selected.DiaChi ?? "Chưa cập nhật")</div>
+                    <div class="col-12">
+                        <strong>Tiền sử dị ứng:</strong>
+                        @if (!string.IsNullOrWhiteSpace(selected.TienSuDiUng))
+                        {
+                            <span class="badge bg-danger">@selected.TienSuDiUng</span>
+                        }
+                        else
+                        {
+                            <span class="text-success">Chưa ghi nhận</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white fw-semibold">Các mũi vắc-xin đã tiêm (@selected.MuiDaTiem.Count)</div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Thời điểm</th>
+                                <th>Vắc-xin</th>
+                                <th>Mũi</th>
+                                <th>Số lô</th>
+                                <th>Cơ sở / BS tiêm</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (selected.MuiDaTiem.Count == 0)
+                            {
+                                <tr><td colspan="5" class="text-center text-muted py-3">Chưa có mũi tiêm nào được ghi nhận.</td></tr>
+                            }
+                            @foreach (var m in selected.MuiDaTiem)
+                            {
+                                <tr>
+                                    <td><small>@m.ThoiDiemTiem.ToString("dd/MM/yyyy HH:mm")</small></td>
+                                    <td class="fw-semibold">@m.TenVacXin</td>
+                                    <td>Mũi @m.ThuTuMuiTiem</td>
+                                    <td><span class="badge bg-light text-dark border">@m.SoLoVacXin</span></td>
+                                    <td><small>@m.TenCoSo<br />BS: @m.TenBacSiTiem</small></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white fw-semibold">Phản ứng bất thường sau tiêm trước đây (@selected.PhanUngSauTiem.Count)</div>
+                <div class="card-body">
+                    @if (selected.PhanUngSauTiem.Count == 0)
+                    {
+                        <div class="text-muted small">Chưa ghi nhận phản ứng bất thường sau tiêm.</div>
+                    }
+                    else
+                    {
+                        @foreach (var r in selected.PhanUngSauTiem)
+                        {
+                            <div class="border rounded p-2 mb-2 bg-danger-subtle">
+                                <div class="d-flex justify-content-between">
+                                    <strong>Mức độ: @(r.MucDoPhanUng ?? "Bất thường")</strong>
+                                    <small>@r.ThoiDiemDanhGia.ToString("dd/MM/yyyy HH:mm") — @r.NhietDoSauTiem.ToString("0.0") °C</small>
+                                </div>
+                                <div class="small">Triệu chứng: @(r.DauHieuToanThan ?? "-") | Xử trí: @(r.BienPhapXuTri ?? "-")</div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

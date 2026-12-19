@@ -1,0 +1,148 @@
+@model List<WebsiteTCMR.Shared.DTOs.Clinical.ScreeningQueueItemDto>
+@using WebsiteTCMR.Shared.Constants
+@using WebsiteTCMR.Shared.DTOs.Clinical
+@using WebsiteTCMR.Shared.Utilities
+@{
+    ViewData["Title"] = "Danh sách chờ khám sàng lọc";
+    var rooms = ViewBag.ScreeningRooms as List<RoomOptionDto> ?? [];
+    var currentStatus = ViewBag.TrangThai as string ?? VaccinationRecordStatuses.WaitingScreening;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h4 class="fw-bold text-primary mb-0">Bác sĩ Khám sàng lọc — Danh sách chờ khám</h4>
+        <small class="text-muted">Tiếp nhận hồ sơ từ Lễ tân, đánh giá sinh hiệu, chỉ định vắc-xin và chuyển phòng tiêm</small>
+    </div>
+    <a asp-action="ChildHistory" class="btn btn-outline-primary btn-sm fw-semibold">
+        Tra cứu hồ sơ &amp; lịch sử tiêm chủng
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success py-2 small">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger py-2 small">@TempData["ErrorMessage"]</div>
+}
+
+<form method="get" class="card shadow-sm border-0 p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Từ khóa</label>
+            <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control form-control-sm" placeholder="Mã HSTC, tên trẻ, SĐT phụ huynh..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Phòng khám sàng lọc</label>
+            <select name="maPhong" class="form-select form-select-sm">
+                <option value="ALL">-- Tất cả phòng khám --</option>
+                @foreach (var r in rooms)
+                {
+                    <option value="@r.MaPhong" selected="@(ViewBag.MaPhong as string == r.MaPhong)">@r.DisplayName</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Ngày tiếp nhận</label>
+            <input type="date" name="ngay" value="@ViewBag.Ngay" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Trạng thái</label>
+            <select name="trangThai" class="form-select form-select-sm">
+                <option value="@VaccinationRecordStatuses.WaitingScreening" selected="@(currentStatus == VaccinationRecordStatuses.WaitingScreening)">@VaccinationRecordStatuses.WaitingScreening</option>
+                <option value="@VaccinationRecordStatuses.WaitingPayment" selected="@(currentStatus == VaccinationRecordStatuses.WaitingPayment)">@VaccinationRecordStatuses.WaitingPayment</option>
+                <option value="@VaccinationRecordStatuses.WaitingInjection" selected="@(currentStatus == VaccinationRecordStatuses.WaitingInjection)">@VaccinationRecordStatuses.WaitingInjection</option>
+                <option value="@VaccinationRecordStatuses.Deferred" selected="@(currentStatus == VaccinationRecordStatuses.Deferred)">@VaccinationRecordStatuses.Deferred</option>
+                <option value="@VaccinationRecordStatuses.Contraindicated" selected="@(currentStatus == VaccinationRecordStatuses.Contraindicated)">@VaccinationRecordStatuses.Contraindicated</option>
+                <option value="ALL" selected="@(currentStatus == "ALL")">-- Tất cả --</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Lọc</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Xóa</a>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-center" style="width: 70px;">STT</th>
+                    <th>Hồ sơ / Trẻ em</th>
+                    <th>Phụ huynh</th>
+                    <th>Vắc-xin đăng ký</th>
+                    <th>Phòng khám</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            Hiện không có hồ sơ nào phù hợp với bộ lọc.
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-center">
+                            <span class="badge bg-primary rounded-pill fs-6">@item.SoThuTu</span>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@item.TenTre</div>
+                            <small class="text-muted">
+                                @item.MaHoSoTiemChung • @ClinicalStatusMapper.FormatAgeDisplay(item.NgaySinhTre) (@item.NgaySinhTre.ToString("dd/MM/yyyy"))
+                            </small>
+                            @if (!string.IsNullOrWhiteSpace(item.TienSuDiUng))
+                            {
+                                <div class="mt-1">
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                        Lưu ý dị ứng: @item.TienSuDiUng
+                                    </span>
+                                </div>
+                            }
+                        </td>
+                        <td>
+                            <div>@item.TenPhuHuynh</div>
+                            <small class="text-muted">@item.SdtPhuHuynh</small>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@item.TenVacXinDangKy</div>
+                            @if (!string.IsNullOrWhiteSpace(item.NoiDungKhaiBaoSucKhoe))
+                            {
+                                <small class="text-muted">Khai báo: @item.NoiDungKhaiBaoSucKhoe</small>
+                            }
+                        </td>
+                        <td>
+                            <div>@item.TenPhongKham</div>
+                            <small class="text-muted">@item.ThoiDiemTiepNhan.ToString("dd/MM/yyyy HH:mm")</small>
+                        </td>
+                        <td>
+                            <span class="badge @ClinicalStatusMapper.GetBadgeClass(item.TrangThai)">@item.TrangThai</span>
+                            @if (!string.IsNullOrWhiteSpace(item.KetLuan))
+                            {
+                                <div><small class="text-muted">KL: @item.KetLuan</small></div>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a asp-action="ChildHistory" asp-route-maHoSoTre="@item.MaHoSoTre" class="btn btn-outline-secondary btn-sm">
+                                    Xem hồ sơ
+                                </a>
+                                <a asp-action="Examine" asp-route-id="@item.MaHoSoTiemChung" class="btn btn-primary btn-sm">
+                                    @(item.DaCoPhieuSangLoc ? "Xem / Sửa khám" : "Bắt đầu khám")
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

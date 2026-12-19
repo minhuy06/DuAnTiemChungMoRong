@@ -7,6 +7,7 @@ using WebsiteTCMR.Api.Services;
 using WebsiteTCMR.Data.Context;
 using WebsiteTCMR.Data.Services.Appointments;
 using WebsiteTCMR.Data.Services.Auth;
+using WebsiteTCMR.Data.Services.Clinical;
 using WebsiteTCMR.Data.Services.Children;
 using WebsiteTCMR.Data.Services.Profile;
 
@@ -30,6 +31,7 @@ builder.Services.AddScoped<IChildProfileService, ChildProfileService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
 // --- [4] Võ Quốc Khánh (Screening, Injection, Post-Vaccination, Certificate) ---
+builder.Services.AddScoped<IImmunizationBookService, ImmunizationBookService>();
 
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

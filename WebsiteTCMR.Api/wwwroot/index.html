@@ -18,7 +18,9 @@
             <a href="/register.html" id="cta-register" class="btn btn-outline-primary px-4">Đăng ký tài khoản</a>
             <a href="/appointments.html" id="cta-appointments" class="btn btn-primary px-4 d-none">Lịch hẹn</a>
             <a href="/children.html" id="cta-children" class="btn btn-outline-primary px-4 d-none">Hồ sơ trẻ</a>
+            <a href="/immunization-history.html" id="cta-history" class="btn btn-success px-4 d-none">Sổ tiêm chủng của trẻ</a>
             <a href="/profile.html" id="cta-profile" class="btn btn-outline-secondary px-4 d-none">Hồ sơ cá nhân</a>
+            <a href="/verify-certificate.html" class="btn btn-outline-secondary px-4">Xác thực mã QR chứng nhận</a>
         </div>
     </main>
 
@@ -34,6 +36,7 @@
         if (getCurrentUser()) {
             document.getElementById("cta-login").classList.add("d-none");
             document.getElementById("cta-register").classList.add("d-none");
+            document.getElementById("cta-history").classList.remove("d-none");
             document.getElementById("cta-appointments").classList.remove("d-none");
             document.getElementById("cta-children").classList.remove("d-none");
             document.getElementById("cta-profile").classList.remove("d-none");

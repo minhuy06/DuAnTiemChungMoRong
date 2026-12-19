@@ -26,10 +26,13 @@ export function renderNavbar() {
 
     const rightHtml = user
         ? `
+            <a href="/immunization-history.html" class="btn btn-outline-success btn-sm">Sổ tiêm chủng</a>
+            <a href="/verify-certificate.html" class="btn btn-outline-secondary btn-sm">Xác thực QR</a>
             <a href="${ROUTES.profile}" class="btn btn-outline-primary btn-sm">Hồ sơ: <strong>${escapeHtml(user.hoTen || "Phụ huynh")}</strong></a>
             <button type="button" id="btn-logout" class="btn btn-outline-danger btn-sm">Đăng xuất</button>
           `
         : `
+            <a href="/verify-certificate.html" class="btn btn-outline-secondary btn-sm">Xác thực QR</a>
             <a href="${ROUTES.login}" class="btn btn-outline-primary btn-sm">Đăng nhập</a>
             <a href="${ROUTES.register}" class="btn btn-primary btn-sm">Đăng ký</a>
           `;

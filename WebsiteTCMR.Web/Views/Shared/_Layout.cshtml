@@ -61,6 +61,36 @@
                                 <a class="nav-link text-dark" asp-area="" asp-controller="AdminRole" asp-action="Index">Quản lý Vai trò</a>
                             </li>
                         }
+                        @if (User.IsInRole(Roles.BacSiSangLoc) || User.IsInRole(Roles.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark fw-semibold" asp-area="" asp-controller="Screening" asp-action="Index">Khám sàng lọc</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Screening" asp-action="ChildHistory">Hồ sơ tiêm trẻ</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(Roles.BacSiTiem) || User.IsInRole(Roles.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark fw-semibold" asp-area="" asp-controller="Injection" asp-action="Index">Thực hiện tiêm</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Injection" asp-action="Inventory">Kho vắc-xin</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(Roles.DieuDuong) || User.IsInRole(Roles.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark fw-semibold" asp-area="" asp-controller="PostVaccination" asp-action="Index">Theo dõi sau tiêm</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.DieuDuong) || User.IsInRole(Roles.BacSiSangLoc) || User.IsInRole(Roles.BacSiTiem))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="ClinicalReport" asp-action="Index">Báo cáo lâm sàng</a>
+                            </li>
+                        }
                     </ul>
 
                     <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">

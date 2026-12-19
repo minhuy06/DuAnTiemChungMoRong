@@ -1,0 +1,107 @@
+@model List<WebsiteTCMR.Shared.DTOs.Clinical.FacilityInventoryItemDto>
+@using WebsiteTCMR.Shared.Constants
+@using WebsiteTCMR.Shared.DTOs.Clinical
+@{
+    ViewData["Title"] = "Tra cứu kho lô vắc-xin cơ sở";
+    var facilities = ViewBag.Facilities as List<FacilityOptionDto> ?? [];
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h4 class="fw-bold text-primary mb-0">Kho lô vắc-xin lưu hành tại cơ sở</h4>
+        <small class="text-muted">Tra cứu hạn sử dụng, số lượng tồn kho và trạng thái niêm phong trước khi thực hiện tiêm</small>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">&larr; Về danh sách cần tiêm</a>
+</div>
+
+<form method="get" class="card shadow-sm border-0 p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Từ khóa</label>
+            <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control form-control-sm" placeholder="Số lô, tên vắc-xin, cơ sở..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Cơ sở y tế</label>
+            <select name="maCoSo" class="form-select form-select-sm">
+                <option value="ALL">-- Tất cả cơ sở --</option>
+                @foreach (var f in facilities)
+                {
+                    <option value="@f.MaCoSo" selected="@(ViewBag.MaCoSo as string == f.MaCoSo)">@f.TenCoSo</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Trạng thái tại cơ sở</label>
+            <select name="trangThai" class="form-select form-select-sm">
+                <option value="ALL">-- Tất cả --</option>
+                <option value="@FacilityBatchStatuses.InUse" selected="@(ViewBag.TrangThai as string == FacilityBatchStatuses.InUse)">@FacilityBatchStatuses.InUse</option>
+                <option value="@FacilityBatchStatuses.OutOfStock" selected="@(ViewBag.TrangThai as string == FacilityBatchStatuses.OutOfStock)">@FacilityBatchStatuses.OutOfStock</option>
+                <option value="@FacilityBatchStatuses.Sealed" selected="@(ViewBag.TrangThai as string == FacilityBatchStatuses.Sealed)">@FacilityBatchStatuses.Sealed</option>
+                <option value="@FacilityBatchStatuses.Expired" selected="@(ViewBag.TrangThai as string == FacilityBatchStatuses.Expired)">@FacilityBatchStatuses.Expired</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Lọc</button>
+            <a asp-action="Inventory" class="btn btn-outline-secondary btn-sm">Xóa</a>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Cơ sở y tế</th>
+                    <th>Vắc-xin</th>
+                    <th>Số lô</th>
+                    <th>Hạn sử dụng</th>
+                    <th class="text-center">Nhập / Tồn</th>
+                    <th>Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">Không tìm thấy lô vắc-xin phù hợp.</td></tr>
+                }
+                @foreach (var item in Model)
+                {
+                    var isExpired = item.Hsd < today;
+                    var isNearExp = !isExpired && item.Hsd <= today.AddDays(ClinicalDefaults.NearExpiryWarningDays);
+                    var statusBadge = item.TrangThaiLoCoSo == FacilityBatchStatuses.InUse ? "bg-success"
+                        : item.TrangThaiLoCoSo == FacilityBatchStatuses.OutOfStock ? "bg-secondary" : "bg-danger";
+
+                    <tr>
+                        <td class="small">@item.TenCoSo</td>
+                        <td>
+                            <div class="fw-semibold">@item.TenVacXin</div>
+                            <small class="text-muted">@item.NhomChuongTrinh</small>
+                        </td>
+                        <td><span class="badge bg-light text-dark border">@item.SoLoVacXin</span></td>
+                        <td>
+                            <span class="@(isExpired ? "text-danger fw-bold" : isNearExp ? "text-warning-emphasis fw-semibold" : "")">
+                                @item.Hsd.ToString("dd/MM/yyyy")
+                            </span>
+                            @if (isNearExp)
+                            {
+                                <span class="badge bg-warning text-dark ms-1">Sắp hết hạn</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <strong>@item.SoLuongTon</strong> / @item.SoLuongNhap
+                        </td>
+                        <td>
+                            <span class="badge @statusBadge">@item.TrangThaiLoCoSo</span>
+                            @if (!string.IsNullOrWhiteSpace(item.LyDoNiemPhong))
+                            {
+                                <div><small class="text-danger">@item.LyDoNiemPhong</small></div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
