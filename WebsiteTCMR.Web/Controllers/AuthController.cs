@@ -103,7 +103,7 @@ public class AuthController : Controller
         return maVaiTro switch
         {
             Roles.Admin => RedirectToAction("Index", "AdminUser"),
-            Roles.LeTan => RedirectToAction("Index", "Home"),
+            Roles.LeTan => RedirectToAction("Index", "LichHen"),
             Roles.BacSiSangLoc => RedirectToAction("Index", "Home"),
             Roles.BacSiTiem => RedirectToAction("Index", "Home"),
             Roles.DieuDuong => RedirectToAction("Index", "Home"),

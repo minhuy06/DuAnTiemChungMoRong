@@ -6,7 +6,8 @@ import {
     saveAuthSession,
     clearAuthSession
 } from "../apiClient.js";
-import { renderNavbar } from "../components/navbar.js";
+import { ROUTES } from "../config.js";
+import { renderNavbar, renderFooter } from "../components/navbar.js";
 
 const profileForm = document.getElementById("profile-form");
 const passwordForm = document.getElementById("password-form");
@@ -146,9 +147,10 @@ if (requireParentAuth()) {
     const user = getCurrentUser();
     if (user?.maVaiTro && user.maVaiTro !== "VT_PHUHUYNH") {
         clearAuthSession();
-        window.location.href = "/login.html";
+        window.location.href = ROUTES.login;
     } else {
         renderNavbar();
+        renderFooter();
         loadProfile();
     }
 }

@@ -1,0 +1,17 @@
+@model string?
+@{
+    var text = Model?.Trim() ?? "—";
+    var cls = text switch
+    {
+        "Đã đặt" => "tcmr-status-booked",
+        "Đã xác nhận" => "tcmr-status-confirmed",
+        "Đã tiếp nhận" => "tcmr-status-received",
+        "Đã hủy" or "Vắng mặt" => "tcmr-status-cancelled",
+        "Chưa thanh toán" => "tcmr-status-unpaid",
+        "Đã thanh toán" or "Miễn phí" or "Đã xác minh" => "tcmr-status-paid",
+        "Chưa xác minh" or "Chưa xác thực" => "tcmr-status-warning",
+        "Đã xác thực" => "tcmr-status-success",
+        _ => "tcmr-status-muted"
+    };
+}
+<span class="tcmr-status @cls">@text</span>
