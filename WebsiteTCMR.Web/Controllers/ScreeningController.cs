@@ -6,7 +6,7 @@ using WebsiteTCMR.Shared.DTOs.Clinical;
 
 namespace WebsiteTCMR.Web.Controllers;
 
-[Authorize(Roles = Roles.BacSiSangLoc + "," + Roles.Admin)]
+[Authorize(Roles = Roles.BacSiSangLoc)]
 public class ScreeningController : ClinicalControllerBase
 {
     private readonly IScreeningService _screeningService;

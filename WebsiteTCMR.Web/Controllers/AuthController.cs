@@ -107,6 +107,7 @@ public class AuthController : Controller
             Roles.BacSiSangLoc => RedirectToAction("Index", "Screening"),
             Roles.BacSiTiem => RedirectToAction("Index", "Injection"),
             Roles.DieuDuong => RedirectToAction("Index", "PostVaccination"),
+            Roles.CatalogManager => RedirectToAction("Index", "AdminCatalog"),
             _ => RedirectToAction("Index", "Home")
         };
     }

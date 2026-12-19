@@ -7,7 +7,7 @@ using WebsiteTCMR.Shared.Constants;
 
 namespace WebsiteTCMR.Web.Controllers;
 
-[Authorize(Roles = Roles.Admin)]
+[Authorize(Roles = Roles.CatalogManager)]
 [Route("AdminCatalog")]
 public class AdminCatalogController : Controller
 {

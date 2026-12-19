@@ -31,6 +31,8 @@ public class ClinicalReportController : ClinicalControllerBase
         };
 
         var report = await _postService.GetClinicalReportAsync(filter);
+        if (User.IsInRole(Roles.Admin))
+            report.ChiTietPhanUng.Clear();
         ViewBag.Facilities = await _screeningService.GetFacilitiesAsync();
         return View(report);
     }

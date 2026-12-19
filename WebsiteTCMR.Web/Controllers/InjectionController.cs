@@ -6,7 +6,7 @@ using WebsiteTCMR.Shared.DTOs.Clinical;
 
 namespace WebsiteTCMR.Web.Controllers;
 
-[Authorize(Roles = Roles.BacSiTiem + "," + Roles.Admin)]
+[Authorize(Roles = Roles.BacSiTiem)]
 public class InjectionController : ClinicalControllerBase
 {
     private readonly IInjectionService _injectionService;

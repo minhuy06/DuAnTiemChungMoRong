@@ -66,7 +66,7 @@
 
 ## 2. Tác nhân & Vai trò trong hệ thống
 
-Hệ thống phục vụ **7 nhóm tác nhân** trên sơ đồ Use Case (tương ứng khách vãng lai không cần đăng nhập và **6 vai trò định danh** trong bảng `tbVaiTro`):
+Hệ thống phục vụ **8 nhóm tác nhân** trên sơ đồ Use Case (tương ứng khách vãng lai không cần đăng nhập và **7 vai trò định danh** trong bảng `tbVaiTro`):
 
 | Mã vai trò (`tbVaiTro`) | Tác nhân trên Use Case | Phân hệ sử dụng chính |
 | :--- | :--- | :--- |
@@ -76,7 +76,8 @@ Hệ thống phục vụ **7 nhóm tác nhân** trên sơ đồ Use Case (tươn
 | `VT_BSSANGLOC` | **Bác sĩ khám sàng lọc (`BacSiKhamSangLoc`)** | `WebsiteTCMR.Web` (Khám sàng lọc, In phiếu) + `WebsiteTCMR.ML` |
 | `VT_BSTIEM` | **Bác sĩ tiêm (`BacSiTiem`)** | `WebsiteTCMR.Web` (Thực hiện tiêm & Trừ tồn kho lô) |
 | `VT_DIEUDUONG` | **Điều dưỡng (`DieuDuong`)** | `WebsiteTCMR.Web` (Theo dõi sau tiêm, In GCN tiêm chủng, Biên bản) |
-| `VT_ADMIN` | **Quản trị hệ thống (`Admin`)** | `WebsiteTCMR.Web` (Quản trị hệ thống, Danh mục & Báo cáo thống kê) |
+| `VT_QUANLYDM` | **Quản lý danh mục (`QuanLyDanhMuc`)** | `WebsiteTCMR.Web` (Cơ sở, phòng khám, khung giờ, vắc-xin & kho) |
+| `VT_ADMIN` | **Quản trị hệ thống (`Admin`)** | `WebsiteTCMR.Web` (Quản lý người dùng/vai trò và xem thống kê tổng hợp) |
 
 ---
 
