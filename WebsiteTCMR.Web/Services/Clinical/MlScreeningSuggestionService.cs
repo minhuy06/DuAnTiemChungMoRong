@@ -14,8 +14,10 @@ namespace WebsiteTCMR.Web.Services.Clinical;
 /// </summary>
 public sealed class MlScreeningSuggestionService : IScreeningSuggestionService
 {
-    private static readonly string[] AcuteSymptomKeywords =
-        ["sốt", "ho", "khó thở", "tiêu chảy", "viêm", "nôn", "phát ban"];
+    // Upper bounds present in screening-demo.csv. These are model support limits,
+    // not clinical reference ranges.
+    private const float DemoTrainingMaxSystolicBp = 115f;
+    private const float DemoTrainingMaxDiastolicBp = 65f;
 
     private readonly PredictionEnginePool<ScreeningTrainingRow, ScreeningPrediction> _predictionPool;
     private readonly ScreeningSuggestionService _ruleService;
@@ -61,11 +63,30 @@ public sealed class MlScreeningSuggestionService : IScreeningSuggestionService
         try
         {
             var hasBloodPressure = TryParseBloodPressure(huyetAp, out var systolic, out var diastolic);
+
+            // The demo model has never seen higher BP values. Do not let it
+            // extrapolate and return "eligible" for an out-of-range reading.
+            if (hasBloodPressure &&
+                (systolic > DemoTrainingMaxSystolicBp || diastolic > DemoTrainingMaxDiastolicBp))
+            {
+                return new ScreeningRiskSuggestionDto
+                {
+                    RiskLevel = InjectionRiskLevel.Medium,
+                    RiskLabel = "Cần đo lại và đánh giá",
+                    SuggestedConclusion = ScreeningConclusions.Deferred,
+                    Summary = "Huyết áp vượt ngoài phạm vi có trong dữ liệu huấn luyện demo; chưa thể kết luận đủ điều kiện tiêm từ mô hình.",
+                    Warnings =
+                    [
+                        $"Huyết áp ghi nhận {huyetAp}. Hãy đo lại đúng kỹ thuật và để bác sĩ đánh giá trước khi quyết định tiêm. Đây là giới hạn của mô hình demo, không phải ngưỡng chẩn đoán."
+                    ],
+                    IsFromMlModel = false
+                };
+            }
+
             var hasSevereReaction = history.PhanUngSauTiem.Any(reaction =>
                 reaction.MucDoPhanUng is ReactionSeverityLevels.Severe or ReactionSeverityLevels.Anaphylaxis);
             var notes = $"{tinhTrangHienTai} {khaiBaoSucKhoe}";
-            var hasAcuteSymptoms = AcuteSymptomKeywords.Any(keyword =>
-                notes.Contains(keyword, StringComparison.OrdinalIgnoreCase));
+            var hasAcuteSymptoms = ScreeningSuggestionService.ContainsAcuteSymptoms(notes);
 
             var input = new ScreeningTrainingRow
             {

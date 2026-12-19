@@ -1,6 +1,7 @@
 using WebsiteTCMR.Shared.Constants;
 using WebsiteTCMR.Shared.DTOs.Clinical;
 using WebsiteTCMR.Shared.Enums;
+using System.Text.RegularExpressions;
 
 namespace WebsiteTCMR.Data.Services.Clinical;
 
@@ -46,7 +47,7 @@ public class ScreeningSuggestionService : IScreeningSuggestionService
             warnings.Add($"Thân nhiệt {nhietDo.Value:0.0} °C nằm ngoài ngưỡng bình thường (35.5 - 37.4 °C).");
         }
 
-        if (AcuteSymptomKeywords.Any(k => ($"{tinhTrangHienTai} {khaiBaoSucKhoe}").Contains(k, StringComparison.OrdinalIgnoreCase)))
+        if (ContainsAcuteSymptoms($"{tinhTrangHienTai} {khaiBaoSucKhoe}"))
         {
             if (risk < InjectionRiskLevel.Medium) risk = InjectionRiskLevel.Medium;
             if (suggested == ScreeningConclusions.Eligible) suggested = ScreeningConclusions.Deferred;
@@ -83,5 +84,21 @@ public class ScreeningSuggestionService : IScreeningSuggestionService
             Warnings = warnings,
             IsFromMlModel = false
         });
+    }
+
+    public static bool ContainsAcuteSymptoms(string? notes)
+    {
+        if (string.IsNullOrWhiteSpace(notes))
+            return false;
+
+        // Remove explicitly negated symptoms first (for example, "không sốt").
+        var positiveNotes = Regex.Replace(
+            notes,
+            @"\b(?:không\s+(?:có\s+)?|chưa\s+)(?:sốt|ho|khó\s+thở|tiêu\s+chảy|viêm|nôn|phát\s+ban)\b",
+            string.Empty,
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        return AcuteSymptomKeywords.Any(keyword =>
+            positiveNotes.Contains(keyword, StringComparison.OrdinalIgnoreCase));
     }
 }
