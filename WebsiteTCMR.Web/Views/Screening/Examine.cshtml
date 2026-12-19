@@ -93,7 +93,7 @@
                         </ul>
                     }
                     <div class="text-muted mt-1" style="font-size: 0.75rem;">
-                        Nguồn: @(suggestion.IsFromMlModel ? "Mô hình ML.NET" : "Bộ quy tắc lâm sàng dự phòng (chờ đồng bộ ML.NET)")
+                        Nguồn: @(suggestion.IsFromMlModel ? "Mô hình ML.NET (dữ liệu demo) kết hợp quy tắc" : "Bộ quy tắc dự phòng")
                     </div>
                 </div>
             }
@@ -449,6 +449,7 @@
                     maHoSoTre: "@hoso.MaHoSoTre",
                     nhietDo: parseFloat(document.getElementById("NhietDo")?.value || "36.6"),
                     mach: parseInt(document.getElementById("Mach")?.value || "110", 10),
+                    huyetAp: document.getElementById("HuyetAp")?.value || "",
                     nhipTho: parseInt(document.getElementById("NhipTho")?.value || "28", 10),
                     canNang: parseFloat(document.getElementById("CanNang")?.value || "10"),
                     tinhTrangHienTai: document.getElementById("TinhTrangHienTai")?.value || "",
@@ -469,6 +470,7 @@
                     ? `<ul class="mb-0 mt-1 ps-3">${data.warnings.map(w => `<li>${w}</li>`).join("")}</ul>`
                     : "";
                 box.innerHTML = `<div class="fw-bold">${data.riskLabel} — Gợi ý: ${data.suggestedConclusion}</div><div>${data.summary}</div>${warnHtml}`;
+                box.innerHTML += `<div class="text-muted mt-1" style="font-size: 0.75rem;">Nguồn: ${data.isFromMlModel ? "Mô hình ML.NET (dữ liệu demo) kết hợp quy tắc" : "Bộ quy tắc dự phòng"}</div>`;
             });
         })();
     </script>

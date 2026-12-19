@@ -16,6 +16,7 @@ public class ScreeningSuggestionService : IScreeningSuggestionService
         ChildClinicalHistoryDto history,
         decimal? nhietDo,
         int? mach,
+        string? huyetAp,
         int? nhipTho,
         decimal? canNang,
         string? tinhTrangHienTai,
